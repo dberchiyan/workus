@@ -47,6 +47,11 @@ export class RequestsPage {
         await this.page.goto('/requests');
     }
 
+    /** Opens the page searched for one person, as an admin would among many waiting requests. */
+    async gotoRequestsOf(fullName: string): Promise<void> {
+        await this.page.goto(`/requests?${new URLSearchParams({ search: fullName })}`);
+    }
+
     approveButton(fullName: string): Locator {
         return this.page.getByRole('button', { name: new RegExp(`^Approve the .+ request of ${escape(fullName)}`) });
     }

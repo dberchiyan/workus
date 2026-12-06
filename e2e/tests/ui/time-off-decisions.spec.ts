@@ -25,7 +25,7 @@ test.describe('Time-off decisions', () => {
                 const admin = await signInAs(ACCOUNTS.osdbAdmin);
                 const requests = new RequestsPage(admin);
                 const reject = new RejectRequest(admin);
-                await requests.goto();
+                await requests.gotoRequestsOf(hire.person.fullName);
                 await reject.rejectButton(hire.person.fullName).click();
                 await expect(reject.review.text(/will be rejected and the days return to the balance/)).toBeVisible();
                 await expect(reject.review.button('Keep it')).toBeFocused();

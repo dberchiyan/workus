@@ -28,7 +28,7 @@ test.describe('Time off', () => {
 
         await test.step('the responsible admin approves it on Requests', async () => {
             const requests = new RequestsPage(await signInAs(ACCOUNTS.osdbAdmin));
-            await requests.goto();
+            await requests.gotoRequestsOf(person.fullName);
             await requests.approveButton(person.fullName).click();
             await expect(requests.notice(`Approved: ${person.fullName}`)).toBeVisible();
             await expect(requests.approveButton(person.fullName)).toBeHidden();
