@@ -26,6 +26,8 @@ const MENU: readonly { icon: MuiIconName; label: string }[] = [
 ];
 
 // In the menu's order, which is the order the scene visits them.
+const HOST = new URL(Astro.site ?? 'https://workus.dberchiyan.com').host;
+
 const PAGES = [
   DashboardMock,
   EmployeesPageMock,
@@ -49,7 +51,7 @@ const PAGES = [
     </div>
     <div class="mx-auto flex h-6 w-full max-w-xs items-center justify-center gap-1.5 rounded-md bg-surface text-[0.6875rem] text-subtle ring-1 ring-line">
       <Icon name="lock" class="size-3" />
-      demo-workus.osdb.io
+      {HOST}
     </div>
     <span class="w-10"></span>
   </div>

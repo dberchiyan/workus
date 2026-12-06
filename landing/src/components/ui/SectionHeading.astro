@@ -3,11 +3,12 @@ interface Props {
   id: string;
   eyebrow: string;
   title: string;
+  accent: string;
   lead?: string;
   align?: 'center' | 'start';
 }
 
-const { id, eyebrow, title, lead, align = 'center' } = Astro.props;
+const { id, eyebrow, title, accent, lead, align = 'center' } = Astro.props;
 ---
 
 <div
@@ -16,9 +17,13 @@ const { id, eyebrow, title, lead, align = 'center' } = Astro.props;
     align === 'center' ? 'mx-auto items-center text-center' : 'items-start',
   ]}
 >
-  <p class="type-eyebrow text-brand">{eyebrow}</p>
+  <p class="type-eyebrow flex items-center gap-3 text-brand">
+    <span class="h-px w-6 bg-current opacity-50" aria-hidden="true"></span>
+    {eyebrow}
+    {align === 'center' && <span class="h-px w-6 bg-current opacity-50" aria-hidden="true" />}
+  </p>
   <h2 id={id} class="type-title">
-    {title}
+    {title} <span class="text-gradient">{accent}</span>
   </h2>
   {lead && <p class="type-lead max-w-2xl text-muted">{lead}</p>}
 </div>

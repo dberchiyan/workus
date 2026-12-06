@@ -1,0 +1,60 @@
+---
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { LANDING } from '@/content/landing';
+---
+
+<div
+  id="mobile-dock"
+  class="mobile-dock fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 sm:hidden"
+  inert
+>
+  <div class="flex items-center gap-2 rounded-full bg-surface/85 p-1.5 shadow-float ring-glass backdrop-blur-xl">
+    <button
+      type="button"
+      popovertarget="mobile-menu"
+      class="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-semibold text-ink transition-transform hover:bg-surface-2 active:scale-[0.98]"
+    >
+      <Icon name="menu" class="size-5" />
+      Menu
+    </button>
+    <Button href="#demo" class="flex-1">
+      {LANDING.hero.primary}
+      <Icon name="arrowRight" class="size-4" />
+    </Button>
+  </div>
+</div>
+
+<script>
+  /**
+   * Shows the phone dock once the hero has scrolled away and hides it again from the closing panel down, so the
+   * primary action is always one tap away without covering the hero's or the closing panel's own buttons.
+   */
+  function watchDock(): void {
+    const dock = document.getElementById('mobile-dock');
+    const hero = document.getElementById('hero');
+    const closing = document.getElementById('closing');
+    if (!dock || !hero || !closing) {
+      return;
+    }
+    let isPastHero = false;
+    let isAtClosing = false;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const isAbove = entry.boundingClientRect.top < 0;
+        if (entry.target === hero) {
+          isPastHero = !entry.isIntersecting && isAbove;
+        } else {
+          isAtClosing = entry.isIntersecting || isAbove;
+        }
+      }
+      const isShown = isPastHero && !isAtClosing;
+      document.documentElement.toggleAttribute('data-dock-shown', isShown);
+      dock.inert = !isShown;
+    });
+    observer.observe(hero);
+    observer.observe(closing);
+  }
+
+  watchDock();
+</script>

@@ -10,11 +10,12 @@ const { pricing } = LANDING;
 const { plans } = pricing;
 ---
 
-<section id="pricing" aria-labelledby="pricing-title" class="py-24 sm:py-32">
+<section id="pricing" aria-labelledby="pricing-title" class="py-20 sm:py-32">
   <Container>
     <SectionHeading
       id="pricing-title"
       eyebrow={pricing.eyebrow}
+      accent={pricing.titleAccent}
       title={pricing.title}
       lead={pricing.lead}
     />
@@ -25,12 +26,26 @@ const { plans } = pricing;
         return (
           <li
             class:list={[
-              'reveal relative flex flex-col gap-6 rounded-panel bg-surface p-6 shadow-card ring-glass sm:p-8',
-              plan.highlighted && 'lg:-my-3 lg:py-11 ring-2 ring-brand/60',
+              'card-lift reveal relative isolate flex flex-col gap-6 overflow-hidden rounded-panel bg-surface p-6 shadow-card ring-glass sm:p-8',
+              plan.highlighted && 'ring-2 ring-brand/60 lg:-my-3 lg:py-11',
             ]}
           >
+            {plan.highlighted && (
+              <div
+                class="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-brand-soft to-transparent"
+                aria-hidden="true"
+              />
+            )}
             <div class="flex flex-col gap-1.5">
-              <h3 class="text-lg font-semibold tracking-[-0.015em] text-ink">{plan.name}</h3>
+              <h3 class="flex items-center justify-between gap-3 text-lg font-semibold tracking-[-0.015em] text-ink">
+                {plan.name}
+                {plan.highlighted && (
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-brand px-2.5 py-1 text-xs font-semibold tracking-normal text-on-brand">
+                    <Icon name="sparkle" class="size-3.5" />
+                    {pricing.recommended}
+                  </span>
+                )}
+              </h3>
               <p class="text-sm text-muted">{plan.summary}</p>
             </div>
             <p class="flex items-baseline gap-1.5">

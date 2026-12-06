@@ -14,7 +14,7 @@ interface Props {
 const { title, description, path, noindex = false } = Astro.props;
 const site = Astro.site ?? new URL('https://demo-workus.osdb.io');
 const canonical = new URL(path, site).href;
-const ogImage = new URL('/og.png', site).href;
+const ogImage = new URL('/og/index.png', site).href;
 
 // Structured data: what Workus is, who makes it, and the page's FAQ (rich results in search).
 const jsonLd = {

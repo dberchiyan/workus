@@ -9,13 +9,19 @@ const { steps } = LANDING;
 <section
   id="how-it-works"
   aria-labelledby="how-title"
-  class="border-y border-line bg-surface py-24 sm:py-32"
+  class="border-y border-line bg-surface py-20 sm:py-32"
 >
   <Container>
-    <SectionHeading id="how-title" eyebrow={steps.eyebrow} title={steps.title} />
-    <!-- Lights up from the first step to the last once in view (`data-animate`, global.css). -->
-    <ol data-animate class="steps relative mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
-      <!-- The thread joining the steps on wide screens, the light that flows along it, its head. -->
+    <SectionHeading
+      id="how-title"
+      eyebrow={steps.eyebrow}
+      title={steps.title}
+      accent={steps.titleAccent}
+    />
+    <ol
+      data-animate
+      class="steps relative mx-auto mt-14 grid max-w-md gap-0 md:mt-16 md:max-w-none md:grid-cols-3 md:gap-8"
+    >
       <span
         class="absolute top-6 right-[16.6%] left-[16.6%] hidden h-px bg-gradient-to-r from-transparent via-line-strong to-transparent md:block"
         aria-hidden="true"
@@ -26,14 +32,22 @@ const { steps } = LANDING;
       </span>
       {steps.items.map((step, index) => (
         <li
-          class="reveal relative flex flex-col items-center text-center"
+          class="reveal relative grid grid-cols-[3rem_1fr] gap-x-5 pb-10 last:pb-0 md:flex md:flex-col md:items-center md:pb-0 md:text-center"
           style={`--step: ${index}`}
         >
+          {index < steps.items.length - 1 && (
+            <span
+              class="absolute top-14 bottom-2 left-6 w-px bg-gradient-to-b from-brand/40 to-line md:hidden"
+              aria-hidden="true"
+            />
+          )}
           <span class="step-dot relative flex size-12 items-center justify-center rounded-full bg-surface text-lg font-semibold text-brand-strong shadow-card ring-glass tabular-nums">
-            <span class="relative">{index + 1}</span>
+            <span class="relative">{String(index + 1).padStart(2, '0')}</span>
           </span>
-          <h3 class="mt-6 text-lg font-semibold tracking-[-0.015em]">{step.title}</h3>
-          <p class="mt-2 max-w-xs text-[0.9375rem] leading-relaxed text-muted">{step.text}</p>
+          <div class="pt-2.5 md:pt-0">
+            <h3 class="text-lg font-semibold tracking-[-0.015em] md:mt-6">{step.title}</h3>
+            <p class="mt-2 max-w-xs text-[0.9375rem] leading-relaxed text-muted">{step.text}</p>
+          </div>
         </li>
       ))}
     </ol>

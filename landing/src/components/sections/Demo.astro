@@ -10,14 +10,23 @@ import { DEMO, SITE } from '@/content/site';
 const { demo } = LANDING;
 ---
 
-<section id="demo" aria-labelledby="demo-title" class="py-24 sm:py-32">
+<section id="demo" aria-labelledby="demo-title" class="py-20 sm:py-32">
   <Container>
-    <SectionHeading id="demo-title" eyebrow={demo.eyebrow} title={demo.title} lead={demo.lead} />
+    <SectionHeading
+      id="demo-title"
+      eyebrow={demo.eyebrow}
+      title={demo.title}
+      accent={demo.titleAccent}
+      lead={demo.lead}
+    />
 
-    <div class="reveal mx-auto mt-14 max-w-5xl rounded-panel bg-surface p-3 shadow-float ring-glass sm:p-4">
-      <ul class="grid gap-3 md:grid-cols-3">
+    <div class="reveal mx-auto mt-12 max-w-5xl rounded-panel bg-surface p-3 shadow-float ring-glass sm:mt-14 sm:p-4">
+      <ul
+        class="no-scrollbar -mx-3 flex snap-x snap-mandatory scroll-px-3 gap-3 overflow-x-auto px-3 sm:mx-0 sm:grid sm:snap-none sm:overflow-visible sm:px-0 md:grid-cols-3"
+        aria-label={`${demo.title} ${demo.titleAccent}`}
+      >
         {DEMO.accounts.map((account) => (
-          <li class="flex flex-col gap-4 rounded-2xl bg-surface-2 p-5">
+          <li class="flex w-[84%] shrink-0 snap-start flex-col gap-4 rounded-2xl bg-surface-2 p-5 transition-colors duration-300 hover:bg-brand-soft/60 sm:w-auto">
             <div class="flex items-center gap-3">
               <Avatar name={account.name} size="md" />
               <div class="min-w-0">

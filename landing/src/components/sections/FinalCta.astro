@@ -8,27 +8,34 @@ import { SITE } from '@/content/site';
 const { cta, hero } = LANDING;
 ---
 
-<section aria-labelledby="cta-title" class="py-24 sm:py-32">
+<section id="closing" aria-labelledby="cta-title" class="py-20 sm:py-32">
   <Container>
-    <div class="reveal relative isolate overflow-hidden rounded-[2rem] bg-surface px-6 py-16 text-center shadow-float ring-glass sm:px-16 sm:py-20">
-      <div class="backdrop-brand absolute inset-0 -z-10" aria-hidden="true"></div>
-      <div class="backdrop-grid absolute inset-0 -z-10" aria-hidden="true"></div>
-      <h2 id="cta-title" class="type-title mx-auto max-w-3xl">
-        {cta.title}
+    <div class="reveal relative isolate overflow-hidden rounded-[2rem] bg-navy px-6 py-16 text-center shadow-window sm:px-16 sm:py-24">
+      <div class="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <div class="aurora-drift absolute -top-1/2 -left-1/4 size-[28rem] rounded-full bg-brand-glow/25 blur-[100px] sm:size-[40rem]"></div>
+        <div class="aurora-drift-slow absolute -right-1/4 -bottom-1/2 size-[24rem] rounded-full bg-[var(--c-accent-glow)]/20 blur-[100px] sm:size-[36rem]"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(60rem_24rem_at_50%_0%,color-mix(in_oklch,white_10%,transparent),transparent_70%)]"></div>
+      </div>
+      <div
+        class="pointer-events-none absolute inset-0 rounded-[2rem] ring-1 ring-white/10 ring-inset"
+        aria-hidden="true"
+      ></div>
+      <h2 id="cta-title" class="type-title mx-auto max-w-3xl text-white">
+        {cta.title} <span class="text-sky">{cta.titleAccent}</span>
       </h2>
-      <p class="type-lead mx-auto mt-5 max-w-xl text-muted">{cta.lead}</p>
-      <div class="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-        <Button href="#demo" size="lg">
+      <p class="type-lead mx-auto mt-5 max-w-xl text-white/70">{cta.lead}</p>
+      <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+        <Button href="#demo" variant="light" size="lg">
           {hero.primary}
           <Icon name="arrowRight" class="size-4.5" />
         </Button>
-        <Button href={SITE.links.signUp} variant="secondary" size="lg">
+        <Button href={SITE.links.signUp} variant="onDark" size="lg">
           {hero.secondary}
         </Button>
       </div>
       <a
         href={SITE.links.github}
-        class="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted underline-offset-4 hover:text-ink hover:underline"
+        class="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-white/70 underline-offset-4 hover:text-white hover:underline"
       >
         <Icon name="github" class="size-4.5" />
         {cta.source}

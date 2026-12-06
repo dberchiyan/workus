@@ -1,28 +1,67 @@
 ---
 import Avatar from '@/components/ui/Avatar.astro';
+import MuiIcon from '@/components/ui/MuiIcon.astro';
 import StatusBadge from '@/components/ui/StatusBadge.astro';
 
-const PEOPLE = [
-  { name: 'Ava Thompson', role: 'Product Designer', status: 'Active' },
-  { name: 'Hannah Brooks', role: 'QA Engineer', status: 'Leaves Mar 31' },
+const FACTS = [
+  { label: 'Department', value: 'Design' },
+  { label: 'Started', value: 'Mar 2024' },
+  { label: 'Tenure', value: '1 y 8 m' },
 ] as const;
+const RESPONSIBLE = ['Marcus Reid', 'Sophia Carter'] as const;
 ---
 
-<ul class="flex flex-col gap-2">
-  {PEOPLE.map((person, index) => (
-    <li
-      style={`--i: ${index * 2}`}
-      class="anim-rise flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-card"
-    >
-      <Avatar name={person.name} size="md" />
+<div class="relative pt-3 pb-7">
+  <div
+    class="anim-rise absolute inset-x-5 top-0 bottom-10 rounded-2xl border border-line bg-surface/60 shadow-card"
+    style="--i: 0"
+  ></div>
+  <div
+    class="anim-rise relative rounded-2xl border border-line bg-surface p-4 shadow-float"
+    style="--i: 2"
+  >
+    <div class="flex items-center gap-3">
+      <span class="rounded-full bg-gradient-to-br from-brand-glow to-[var(--c-accent-glow)] p-0.5">
+        <Avatar name="Ava Thompson" size="lg" ring />
+      </span>
       <div class="min-w-0 flex-1">
-        <p class="truncate text-[0.8125rem] font-medium text-ink">{person.name}</p>
-        <p class="truncate text-[0.6875rem] text-subtle">{person.role}</p>
+        <p class="truncate text-sm font-semibold tracking-[-0.01em] text-ink">Ava Thompson</p>
+        <p class="truncate text-[0.6875rem] text-subtle">Product Designer</p>
       </div>
-      <StatusBadge
-        tone={person.status === 'Active' ? 'success' : 'warning'}
-        label={person.status}
-      />
-    </li>
-  ))}
-</ul>
+      <StatusBadge tone="success" label="Active" />
+    </div>
+    <dl class="mt-4 grid grid-cols-3 gap-2">
+      {FACTS.map((fact, index) => (
+        <div class="anim-rise rounded-xl bg-surface-2 px-2.5 py-2" style={`--i: ${index + 4}`}>
+          <dt class="text-[0.5625rem] font-medium tracking-wide text-subtle uppercase">
+            {fact.label}
+          </dt>
+          <dd class="mt-0.5 truncate text-[0.6875rem] font-semibold text-ink tabular-nums">
+            {fact.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <div class="mt-3 flex items-center justify-between border-t border-line pt-3">
+      <span class="text-[0.6875rem] text-muted">Responsible</span>
+      <span class="flex -space-x-1.5">
+        {RESPONSIBLE.map((name) => (
+          <Avatar name={name} size="sm" ring />
+        ))}
+      </span>
+    </div>
+  </div>
+  <div class="absolute right-3 bottom-0 animate-float-slow">
+    <div
+      class="anim-pop flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-2.5 pl-1.5 shadow-float"
+      style="--i: 9"
+    >
+      <Avatar name="Hannah Brooks" size="sm" />
+      <span class="text-[0.6875rem] font-medium text-ink">Hannah Brooks</span>
+      <span class="inline-flex items-center gap-1 rounded-full bg-warning-bg px-1.5 py-0.5 text-[0.625rem] font-medium text-warning-fg">
+        <MuiIcon name="schedule" class="size-3" />
+        Leaves Mar 31
+      </span>
+    </div>
+  </div>
+</div>

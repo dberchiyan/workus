@@ -247,7 +247,7 @@
     color: transparent;
   }
 
-  /* The hero and final call to action: two brand glows over a fading dot grid. */
+  /* The hero and final call to action: two brand glows. */
   .backdrop-brand {
     background:
       radial-gradient(
@@ -260,15 +260,6 @@
         color-mix(in oklch, var(--c-accent-glow) 22%, transparent),
         transparent 70%
       );
-  }
-
-  .backdrop-grid {
-    background-image: radial-gradient(
-      color-mix(in oklch, var(--c-ink) 14%, transparent) 1px,
-      transparent 1px
-    );
-    background-size: 22px 22px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 20%, transparent 75%);
   }
 
   /* A hairline that is brighter on top — glass edges on cards over the backdrop. */
@@ -294,7 +285,8 @@
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(1.5rem);
+    transform: translateY(2rem) scale(0.97);
+    filter: blur(8px);
   }
 }
 
@@ -820,7 +812,7 @@
   --skip: 13;
 }
 
-.scene-calendar > [style*='--c'] {
+.scene-calendar > .scene-cell {
   grid-column: calc(var(--c) - var(--skip)) / span var(--span, 1);
 }
 
@@ -852,6 +844,8 @@
 .scene-swap > * {
   grid-area: 1 / 1;
   min-width: 0;
+  display: flex;
+  align-items: center;
 }
 
 .scene-after {
@@ -1452,5 +1446,125 @@
   83%,
   100% {
     transform: scaleX(0);
+  }
+}
+
+@layer components {
+  .card-lift {
+    transition:
+      transform 300ms var(--ease-out),
+      box-shadow 300ms var(--ease-out);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-dock {
+    transform: translateY(calc(100% + 1.5rem));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 500ms var(--ease-out),
+      opacity 300ms var(--ease-out);
+  }
+
+  [data-dock-shown] .mobile-dock {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@keyframes glow-breathe {
+  50% {
+    opacity: 0.6;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes aurora-drift {
+  33% {
+    transform: translate(12%, 8%) rotate(40deg) scale(1.1);
+  }
+
+  66% {
+    transform: translate(-10%, 4%) rotate(-30deg) scale(0.95);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-float);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glow-breathe {
+    animation: glow-breathe 8s ease-in-out infinite;
+  }
+
+  .aurora-drift {
+    animation: aurora-drift 24s ease-in-out infinite;
+  }
+
+  .aurora-drift-slow {
+    animation: aurora-drift 32s ease-in-out infinite reverse;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-dock {
+    transition: none;
+  }
+}
+
+@keyframes anim-ring {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.anim-ring {
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--to, 0);
+}
+
+.pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-animate]:not([data-visible]) .anim-ring {
+    stroke-dashoffset: 1;
+  }
+
+  [data-visible] .anim-ring {
+    animation: anim-ring 1200ms var(--ease-out) both;
+    animation-delay: calc(var(--base, 0ms) + var(--i, 0) * 60ms);
+  }
+
+  [data-visible] .pulse-ring {
+    animation: pulse-ring 2.4s var(--ease-out) 1.6s infinite;
   }
 }

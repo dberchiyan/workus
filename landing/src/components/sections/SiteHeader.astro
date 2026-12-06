@@ -43,7 +43,9 @@ import { SITE } from '@/content/site';
           Sign in
         </Button>
       </div>
-      <Button href="#demo">{LANDING.hero.primary}</Button>
+      <div class="hidden sm:block">
+        <Button href="#demo">{LANDING.hero.primary}</Button>
+      </div>
 
       <!-- Phones: the menu is a native popover — no script, Esc and outside clicks close it. -->
       <button

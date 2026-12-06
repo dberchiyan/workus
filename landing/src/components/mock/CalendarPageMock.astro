@@ -146,7 +146,7 @@ let tileIndex = 0;
           {day.day === TODAY && <span class="absolute top-0.5 size-1 rounded-full bg-brand"></span>}
           <span
             class:list={[
-              'text-[0.625rem] font-semibold tabular-nums',
+              'text-[0.4375rem] font-semibold tracking-tighter tabular-nums sm:text-[0.625rem] sm:tracking-normal',
               day.day === TODAY
                 ? 'text-brand-strong'
                 : day.day === HOLIDAY
@@ -181,7 +181,7 @@ let tileIndex = 0;
         {DAYS.map((day, index) => (
           <span
             class:list={[
-              'min-h-8 border-l border-line',
+              'scene-cell min-h-8 border-l border-line',
               index < PHONE_SKIP && 'max-sm:hidden',
               day.weekend && 'bg-surface-2',
               day.day === TODAY && 'bg-brand-soft/60',
@@ -194,7 +194,7 @@ let tileIndex = 0;
         {row.tiles.map((tile) => (
           <span
             class:list={[
-              'scene-bar z-10 m-1 flex items-center gap-1 overflow-hidden rounded-md px-1 text-[0.5rem] font-medium whitespace-nowrap',
+              'scene-cell scene-bar z-10 m-1 flex items-center gap-1 overflow-hidden rounded-md px-1 text-[0.5rem] font-medium whitespace-nowrap',
               tile.pending
                 ? 'border border-dashed border-line-strong bg-surface text-muted'
                 : `${TYPES[tile.type].tint} ${TYPES[tile.type].text}`,
@@ -202,7 +202,7 @@ let tileIndex = 0;
             style={`--c: ${tile.start + 1}; --span: ${tile.span}; grid-row: 1; --i: ${tileIndex++}`}
           >
             <MuiIcon name={TYPES[tile.type].icon} class="size-3 shrink-0" />
-            {tile.span > 1 && <span class="truncate">{TYPES[tile.type].label}</span>}
+            {tile.span > 1 && <span class="truncate max-sm:hidden">{TYPES[tile.type].label}</span>}
           </span>
         ))}
       </div>

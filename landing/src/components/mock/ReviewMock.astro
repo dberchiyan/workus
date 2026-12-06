@@ -1,10 +1,15 @@
 ---
+import Avatar from '@/components/ui/Avatar.astro';
+import StatusBadge from '@/components/ui/StatusBadge.astro';
+
 // A salary history: monthly USD at each completed review (a stepped line, as in the profile).
 const POINTS = [3200, 3200, 3600, 3600, 4100, 4100, 4500] as const;
+const REVIEWS = [0, 2, 4, 6] as const;
 const WIDTH = 280;
 const HEIGHT = 96;
 const MIN = 3000;
 const MAX = 4700;
+const GRID = [0.25, 0.5, 0.75] as const;
 const x = (index: number) => (index / (POINTS.length - 1)) * WIDTH;
 const y = (value: number) => HEIGHT - ((value - MIN) / (MAX - MIN)) * HEIGHT;
 const line = POINTS.map((value, index) => `${index === 0 ? 'M' : 'L'}${x(index)},${y(value)}`).join(
@@ -12,56 +17,115 @@ const line = POINTS.map((value, index) => `${index === 0 ? 'M' : 'L'}${x(index)}
 );
 const area = `${line} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z`;
 const last = POINTS.length - 1;
+const lastY = y(POINTS[last] ?? MAX);
+const RESPONSIBLE = ['Sophia Carter', 'Marcus Reid', 'James Okafor'] as const;
 ---
 
-<div class="rounded-xl border border-line bg-surface p-4 shadow-card">
-  <div class="flex items-end justify-between gap-3">
-    <div>
-      <p class="text-[0.6875rem] font-medium text-muted">Current salary</p>
-      <p class="text-xl font-semibold tracking-[-0.02em] text-ink tabular-nums">$4,500.00</p>
-    </div>
-    <span class="rounded-full bg-success-bg px-2 py-0.5 text-[0.6875rem] font-semibold text-success-fg tabular-nums">
-      +9.8%
-    </span>
-  </div>
-  <svg
-    viewBox={`0 -6 ${WIDTH} ${HEIGHT + 12}`}
-    class="mt-3 h-32 w-full overflow-visible"
-    preserveAspectRatio="none"
+<div class="relative flex flex-col">
+  <div
+    class="anim-rise relative rounded-2xl border border-line bg-surface p-4 shadow-float"
+    style="--i: 0"
   >
-    <defs>
-      <linearGradient id="salary-fill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="var(--c-brand)" stop-opacity="0.22"></stop>
-        <stop offset="1" stop-color="var(--c-brand)" stop-opacity="0"></stop>
-      </linearGradient>
-    </defs>
-    <path d={area} fill="url(#salary-fill)" class="anim-fade" style="--i: 8"></path>
-    <path
-      d={line}
-      pathLength="1"
-      class="anim-draw"
-      fill="none"
-      stroke="var(--c-brand)"
-      stroke-width="2"
-      vector-effect="non-scaling-stroke"
-      stroke-linejoin="round"
-    ></path>
-    <circle
-      class="anim-pop"
-      style="--i: 18"
-      cx={x(last)}
-      cy={y(POINTS[last] ?? MAX)}
-      r="4"
-      fill="var(--c-surface)"
-      stroke="var(--c-brand)"
-      stroke-width="2"
-      vector-effect="non-scaling-stroke"
-    ></circle>
-  </svg>
-  <div class="mt-2 flex justify-between text-[0.625rem] text-subtle">
-    <span>Start</span>
-    <span>Review 1</span>
-    <span>Review 2</span>
-    <span>Now</span>
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-[0.6875rem] font-medium text-muted">Current salary · monthly</p>
+        <p class="mt-0.5 text-2xl font-semibold tracking-[-0.03em] text-ink tabular-nums">
+          $4,500<span class="text-base text-subtle">.00</span>
+        </p>
+      </div>
+      <span
+        class="anim-pop inline-flex items-center gap-1 rounded-full bg-success-bg px-2 py-1 text-[0.6875rem] font-semibold text-success-fg tabular-nums"
+        style="--i: 14"
+      >
+        ↑ 9.8%
+      </span>
+    </div>
+    <svg
+      viewBox={`0 -8 ${WIDTH} ${HEIGHT + 16}`}
+      class="mt-3 h-32 w-full overflow-visible"
+      preserveAspectRatio="none"
+    >
+      <defs>
+        <linearGradient id="salary-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--c-brand)" stop-opacity="0.28"></stop>
+          <stop offset="1" stop-color="var(--c-brand)" stop-opacity="0"></stop>
+        </linearGradient>
+        <linearGradient id="salary-line" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="var(--c-brand-glow)"></stop>
+          <stop offset="1" stop-color="var(--c-brand)"></stop>
+        </linearGradient>
+      </defs>
+      {GRID.map((step) => (
+        <line
+          x1="0"
+          x2={WIDTH}
+          y1={HEIGHT * step}
+          y2={HEIGHT * step}
+          stroke="var(--c-line)"
+          stroke-dasharray="3 4"
+          vector-effect="non-scaling-stroke"
+        />
+      ))}
+      <path d={area} fill="url(#salary-fill)" class="anim-fade" style="--i: 8"></path>
+      <path
+        d={line}
+        pathLength="1"
+        class="anim-draw"
+        fill="none"
+        stroke="url(#salary-line)"
+        stroke-width="2.5"
+        vector-effect="non-scaling-stroke"
+        stroke-linejoin="round"
+      ></path>
+      {REVIEWS.slice(0, -1).map((index, order) => (
+        <circle
+          class="anim-pop"
+          style={`--i: ${order * 4 + 6}`}
+          cx={x(index)}
+          cy={y(POINTS[index] ?? MIN)}
+          r="2.5"
+          fill="var(--c-brand)"
+        />
+      ))}
+      <circle class="pulse-ring" cx={x(last)} cy={lastY} r="5" fill="var(--c-brand)"></circle>
+      <circle
+        class="anim-pop"
+        style="--i: 18"
+        cx={x(last)}
+        cy={lastY}
+        r="4.5"
+        fill="var(--c-surface)"
+        stroke="var(--c-brand)"
+        stroke-width="2.5"
+        vector-effect="non-scaling-stroke"
+      ></circle>
+    </svg>
+    <div class="mt-2 flex justify-between text-[0.625rem] text-subtle">
+      <span>Start</span>
+      <span>Review 1</span>
+      <span>Review 2</span>
+      <span class="font-semibold text-brand">Now</span>
+    </div>
+  </div>
+  <div class="relative -mt-5 ml-6 animate-float">
+    <div
+      class="anim-rise rounded-2xl border border-line bg-surface/90 p-3.5 shadow-float backdrop-blur"
+      style="--i: 20"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-[0.75rem] font-semibold text-ink">Annual review</p>
+        <StatusBadge tone="success" label="Completed" />
+      </div>
+      <div class="mt-2.5 flex items-center justify-between gap-2">
+        <span class="flex -space-x-1.5">
+          {RESPONSIBLE.map((name) => (
+            <Avatar name={name} size="sm" ring />
+          ))}
+        </span>
+        <span class="text-[0.6875rem] text-muted tabular-nums">
+          $4,100 → <span class="font-semibold text-ink">$4,500</span>
+        </span>
+      </div>
+    </div>
   </div>
 </div>

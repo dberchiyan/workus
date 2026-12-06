@@ -154,7 +154,7 @@ const SECTIONS: readonly {
           </p>
           <span class="ml-auto flex shrink-0 items-center gap-2.5">
             {index === REQUESTS.length - 1 ? (
-              <span class="scene-swap">
+              <span class="scene-swap w-[4.5rem] justify-items-end">
                 <span class="scene-before">
                   <StatusBadge tone="warning" label="Pending" />
                 </span>
@@ -163,9 +163,13 @@ const SECTIONS: readonly {
                 </span>
               </span>
             ) : (
-              <StatusBadge tone="warning" label="Pending" />
+              <span class="flex w-[4.5rem] justify-end">
+                <StatusBadge tone="warning" label="Pending" />
+              </span>
             )}
-            <span class="hidden text-[0.625rem] text-subtle lg:inline">{request.at}</span>
+            <span class="hidden text-[0.625rem] text-subtle tabular-nums lg:inline">
+              {request.at}
+            </span>
             <MuiIcon name="chevronRight" class="size-3.5 text-subtle" />
           </span>
         </li>

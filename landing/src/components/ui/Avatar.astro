@@ -1,7 +1,7 @@
 ---
 interface Props {
   name: string;
-  size?: 'xs' | 'sm' | 'md';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   /** A ring in the surface colour, for stacks. */
   ring?: boolean;
 }
@@ -32,6 +32,7 @@ const SIZES = {
   xs: 'size-5 text-[0.55rem]',
   sm: 'size-7 text-[0.65rem]',
   md: 'size-9 text-xs',
+  lg: 'size-12 text-sm',
 } as const;
 ---
 

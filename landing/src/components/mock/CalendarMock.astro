@@ -1,69 +1,88 @@
 ---
 import Avatar from '@/components/ui/Avatar.astro';
+import MuiIcon from '@/components/ui/MuiIcon.astro';
 
-// One working week; each bar spans its days (1-based columns), pending ones dashed.
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] as const;
+import { TYPES } from './timeOffTypes';
+
+// One working week; each bar spans its days (1-based columns), pending ones dashed; Wednesday is today.
+const DAYS = [
+  { name: 'Mon', date: 16 },
+  { name: 'Tue', date: 17 },
+  { name: 'Wed', date: 18 },
+  { name: 'Thu', date: 19 },
+  { name: 'Fri', date: 20 },
+] as const;
+const TODAY = 3;
 const ROWS = [
-  {
-    name: 'Ava Thompson',
-    start: 1,
-    span: 5,
-    bar: 'bg-chart-1/20 text-chart-1 border-chart-1/40',
-    label: 'Vacation',
-  },
-  {
-    name: 'Liam Foster',
-    start: 2,
-    span: 1,
-    bar: 'bg-chart-3/20 text-chart-3 border-chart-3/40',
-    label: 'Sick',
-  },
-  {
-    name: 'Noah Bennett',
-    start: 4,
-    span: 2,
-    bar: 'border-dashed bg-chart-4/15 text-chart-4 border-chart-4/50',
-    label: 'Pending',
-  },
-  {
-    name: 'Emma Hayes',
-    start: 3,
-    span: 2,
-    bar: 'bg-chart-2/15 text-chart-2 border-chart-2/40',
-    label: 'Day off',
-  },
-  {
-    name: 'Hannah Brooks',
-    start: 1,
-    span: 2,
-    bar: 'bg-chart-1/20 text-chart-1 border-chart-1/40',
-    label: 'Vacation',
-  },
+  { name: 'Ava Thompson', start: 1, span: 5, type: TYPES.vacation, isPending: false },
+  { name: 'Liam Foster', start: 2, span: 1, type: TYPES.sick, isPending: false },
+  { name: 'Noah Bennett', start: 4, span: 2, type: TYPES.vacation, isPending: true },
+  { name: 'Emma Hayes', start: 3, span: 2, type: TYPES.dayOff, isPending: false },
+  { name: 'Hannah Brooks', start: 1, span: 2, type: TYPES.vacation, isPending: false },
 ] as const;
 ---
 
-<div class="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-  <div class="grid grid-cols-[5.5rem_repeat(5,1fr)] border-b border-line text-[0.625rem] font-medium text-subtle">
-    <span></span>
-    {DAYS.map((day) => (
-      <span class="py-2 text-center">{day}</span>
+<div class="relative pb-10">
+  <div
+    class="anim-rise relative overflow-hidden rounded-2xl border border-line bg-surface shadow-float"
+    style="--i: 0"
+  >
+    <span
+      class="absolute top-0 bottom-0 left-[calc(5rem+(100%-5rem)*2/5)] w-[calc((100%-5rem)/5)] bg-brand-soft/60"
+      aria-hidden="true"
+    ></span>
+    <div class="relative grid grid-cols-[5rem_repeat(5,1fr)] border-b border-line">
+      <span class="self-center pl-3 text-[0.625rem] font-semibold text-ink">November</span>
+      {DAYS.map((day, index) => (
+        <span class="flex flex-col items-center py-2">
+          <span class="text-[0.5625rem] font-medium text-subtle uppercase">{day.name}</span>
+          <span
+            class:list={[
+              'mt-0.5 flex size-5 items-center justify-center rounded-full text-[0.6875rem] font-semibold tabular-nums',
+              index + 1 === TODAY ? 'bg-brand text-on-brand' : 'text-ink',
+            ]}
+          >
+            {day.date}
+          </span>
+        </span>
+      ))}
+    </div>
+    {ROWS.map((row, index) => (
+      <div class="relative grid grid-cols-[5rem_repeat(5,1fr)] items-center border-b border-line/70 last:border-0">
+        <span class="flex min-w-0 items-center gap-1.5 py-2 pl-2.5 text-[0.6875rem] font-medium text-ink">
+          <Avatar name={row.name} size="xs" />
+          <span class="truncate">{row.name.split(' ')[0]}</span>
+        </span>
+        <span
+          class:list={[
+            'anim-grow-x mx-0.5 flex min-w-0 items-center justify-start gap-1 rounded-lg border-l-[3px] px-1.5 py-1 text-[0.625rem] font-semibold',
+            row.type.tint,
+            row.type.text,
+            row.isPending && 'border border-dashed border-l-[3px] bg-transparent',
+          ]}
+          style={`grid-column: ${row.start + 1} / span ${row.span}; --i: ${index * 2 + 2}`}
+        >
+          <MuiIcon name={row.type.icon} class="size-3 shrink-0" />
+          {row.span > 1 && (
+            <span class="truncate">{row.isPending ? 'Pending' : row.type.label}</span>
+          )}
+        </span>
+      </div>
     ))}
   </div>
-  {ROWS.map((row, index) => (
-    <div class="grid grid-cols-[5.5rem_repeat(5,1fr)] items-center border-b border-line last:border-0">
-      <span class="flex items-center gap-1.5 truncate py-2.5 pl-2.5 text-[0.6875rem] font-medium text-ink">
-        <Avatar name={row.name} size="xs" />
-        {row.name.split(' ')[0]}
-      </span>
-      <span
-        class:list={[
-          'anim-grow-x mx-1 truncate rounded-md border px-1.5 py-1 text-[0.625rem] font-semibold',
-          row.bar,
-        ]}
-        style={`grid-column: ${row.start + 1} / span ${row.span}; --i: ${index * 2}`}
-      >
-        {row.label}
-      </span>
+  <div class="absolute right-4 bottom-0 animate-float">
+    <div
+      class="anim-pop flex items-center gap-2.5 rounded-xl bg-navy px-3 py-2 text-white shadow-float"
+      style="--i: 14"
+    >
+      <Avatar name="Ava Thompson" size="sm" ring />
+      <div>
+        <p class="text-[0.6875rem] font-semibold">Vacation · Nov 16 – 20</p>
+        <p class="flex items-center gap-1 text-[0.625rem] text-white/70">
+          <span class="size-1.5 rounded-full bg-success-dot"></span>
+          Approved · 5 working days
+        </p>
+      </div>
     </div>
-  ))}
+  </div>
 </div>

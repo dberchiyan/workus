@@ -1,26 +1,80 @@
 ---
+import MuiIcon from '@/components/ui/MuiIcon.astro';
+import StatusBadge from '@/components/ui/StatusBadge.astro';
+
+import { TYPES } from './timeOffTypes';
+
 const BALANCES = [
-  { label: 'Vacation days', used: 4, total: 10, bar: 'bg-chart-1' },
-  { label: 'Sick days', used: 1, total: 5, bar: 'bg-chart-3' },
+  { type: TYPES.vacation, label: 'Vacation', left: 6, total: 10, stroke: 'var(--c-avatar-2)' },
+  { type: TYPES.sick, label: 'Sick days', left: 4, total: 5, stroke: 'var(--c-avatar-4)' },
 ] as const;
+const RADIUS = 15.9;
 ---
 
-<div class="flex flex-col gap-2.5">
-  {BALANCES.map((balance, index) => (
-    <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
-      <div class="flex items-baseline justify-between">
-        <p class="text-[0.8125rem] font-medium text-ink">{balance.label}</p>
-        <p class="text-[0.75rem] text-muted tabular-nums">
-          <span class="font-semibold text-ink">{balance.total - balance.used}</span> of{' '}
-          {balance.total} left
+<div class="relative flex flex-col">
+  <div class="grid grid-cols-2 gap-2.5">
+    {BALANCES.map((balance, index) => (
+      <div
+        class="anim-rise flex flex-col items-center rounded-2xl border border-line bg-surface p-3.5 pb-8 shadow-float"
+        style={`--i: ${index * 2}`}
+      >
+        <div class="relative size-20">
+          <svg viewBox="0 0 36 36" class="size-full -rotate-90">
+            <circle
+              cx="18"
+              cy="18"
+              r={RADIUS}
+              fill="none"
+              stroke="var(--c-surface-2)"
+              stroke-width="3.2"
+            />
+            <circle
+              class="anim-ring"
+              style={`--to: ${1 - balance.left / balance.total}; --i: ${index * 3 + 3}`}
+              cx="18"
+              cy="18"
+              r={RADIUS}
+              pathLength="1"
+              fill="none"
+              stroke={balance.stroke}
+              stroke-width="3.2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="text-lg leading-none font-semibold tracking-[-0.03em] text-ink tabular-nums">
+              {balance.left}
+            </span>
+            <span class="text-[0.5625rem] text-subtle tabular-nums">of {balance.total}</span>
+          </span>
+        </div>
+        <p class="mt-2 flex items-center gap-1 text-[0.6875rem] font-medium text-ink-2">
+          <MuiIcon name={balance.type.icon} class={`size-3.5 ${balance.type.text}`} />
+          {balance.label}
         </p>
       </div>
-      <div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-surface-2">
-        <div
-          class:list={['anim-grow-x h-full rounded-full', balance.bar]}
-          style={`width: ${((balance.total - balance.used) / balance.total) * 100}%; --i: ${index * 3 + 2}`}
-        />
+    ))}
+  </div>
+  <div class="relative -mt-5 mr-3 ml-4 animate-float-slow">
+    <div
+      class="anim-rise flex items-center gap-3 rounded-2xl border border-line bg-surface/90 p-3 shadow-float backdrop-blur"
+      style="--i: 10"
+    >
+      <span
+        class:list={[
+          'flex size-9 shrink-0 items-center justify-center rounded-xl',
+          TYPES.vacation.tint,
+        ]}
+      >
+        <MuiIcon name={TYPES.vacation.icon} class={`size-4.5 ${TYPES.vacation.text}`} />
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-[0.75rem] font-semibold text-ink">Nov 16 – 19</p>
+        <p class="truncate text-[0.625rem] text-subtle">4 working days</p>
       </div>
+      <span class="anim-pop" style="--i: 16">
+        <StatusBadge tone="success" label="Approved" />
+      </span>
     </div>
-  ))}
+  </div>
 </div>

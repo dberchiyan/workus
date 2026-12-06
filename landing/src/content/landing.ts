@@ -66,7 +66,11 @@ export const LANDING = {
     source: 'Open source on GitHub',
   },
   highlights: [
-    { icon: 'history', value: 'Full audit trail', label: 'every change kept, nothing overwritten' },
+    {
+      icon: 'history',
+      value: 'Full audit trail',
+      label: 'every change kept, nothing overwritten',
+    },
     {
       icon: 'sun',
       value: 'Accurate time off',
@@ -77,7 +81,8 @@ export const LANDING = {
   ] satisfies readonly Highlight[],
   features: {
     eyebrow: 'Everything in one place',
-    title: 'What you can do in Workus',
+    title: 'What you can do',
+    titleAccent: 'in Workus',
     lead: 'Everything a small HR team does every week.',
     items: [
       {
@@ -138,7 +143,8 @@ export const LANDING = {
   },
   steps: {
     eyebrow: 'How it works',
-    title: 'Get started in three steps',
+    title: 'Get started',
+    titleAccent: 'in three steps',
     items: [
       {
         title: 'Create your company',
@@ -156,8 +162,10 @@ export const LANDING = {
   },
   pricing: {
     eyebrow: 'Pricing',
-    title: 'Simple plans, per company',
-    lead: 'Every company starts on Starter after approval — no card, no trial to run out. Upgrade in Settings when your team grows.',
+    title: 'Simple plans,',
+    titleAccent: 'per company',
+    lead: 'Every company starts on Starter after approval. No card, no trial to run out. Upgrade in Settings when your team grows.',
+    recommended: 'Recommended',
     period: '/ month',
     includes: 'Everything in',
     cta: 'Create your company',
@@ -194,7 +202,8 @@ export const LANDING = {
   },
   security: {
     eyebrow: 'Security',
-    title: 'How Workus protects your data',
+    title: 'How Workus protects',
+    titleAccent: 'your data',
     lead: 'Workus holds salaries and personal details, so security isn’t a setting. It’s built in.',
     items: [
       {
@@ -231,7 +240,8 @@ export const LANDING = {
   },
   demo: {
     eyebrow: 'Live demo',
-    title: 'Try it as any role',
+    title: 'Try it as',
+    titleAccent: 'any role',
     lead: 'Two sample companies with people, reviews and requests. Each role sees its own part. One password for every account.',
     passwordLabel: 'Password',
     open: 'Open the demo',
@@ -239,7 +249,8 @@ export const LANDING = {
   },
   faq: {
     eyebrow: 'FAQ',
-    title: 'Questions, answered',
+    title: 'Questions,',
+    titleAccent: 'answered',
     items: [
       {
         q: 'Who is Workus for?',
@@ -254,28 +265,8 @@ export const LANDING = {
         a: 'In working days, so weekends and company holidays don’t count. Vacation and sick leave have a balance for each cycle. Days off have no limit.',
       },
       {
-        q: 'Can we set up our own departments?',
-        a: 'Yes. In Settings → Structure, admins add and rename departments and positions and see who holds each one.',
-      },
-      {
-        q: 'What does it cost?',
-        a: 'Starter is free for up to 10 employees. Team ($29 a month) adds reviews with salary history and your own departments and positions for up to 50 employees; Business ($79 a month) adds yearly insights and exports with no employee limit. Prices are in US dollars, billed monthly by card through Stripe.',
-      },
-      {
         q: 'Can I change or cancel the plan?',
         a: 'Yes, at any time in Settings → Billing. An upgrade is charged at once and applies immediately. A downgrade or cancellation takes effect at the end of the paid period, and the company goes back to Starter. Nothing is deleted: adding people and the paid features simply wait until you upgrade again.',
-      },
-      {
-        q: 'Does it work on a phone?',
-        a: 'Yes. Every screen works on phones, tablets and desktops, in light and dark themes.',
-      },
-      {
-        q: 'Why is a new company reviewed first?',
-        a: 'To keep the platform safe, our team checks every new company before it opens. Until then the owner sees a short waiting screen, and the app opens on its own once the company is approved.',
-      },
-      {
-        q: 'What happens to the demo data?',
-        a: 'The demo has two fictional companies with sample data, reset every morning. Create your own company to keep your work.',
       },
       {
         q: 'Can I run it myself?',
@@ -284,7 +275,8 @@ export const LANDING = {
     ] satisfies readonly Question[],
   },
   cta: {
-    title: 'See it with real-looking data',
+    title: 'See it with',
+    titleAccent: 'real‑looking data',
     lead: 'Sign in as an owner, admin or employee. No sign-up needed.',
     source: 'Or read the code on GitHub',
   },

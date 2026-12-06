@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Variant = 'primary' | 'secondary' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'light' | 'onDark';
 type Size = 'md' | 'lg';
 
 interface Props extends Omit<HTMLAttributes<'a'>, 'class'> {
@@ -18,6 +18,8 @@ const VARIANTS: Record<Variant, string> = {
     'bg-brand text-on-brand shadow-card hover:bg-brand-strong dark:hover:bg-brand-strong [box-shadow:inset_0_1px_0_color-mix(in_oklch,white_22%,transparent),var(--shadow-card)]',
   secondary: 'bg-surface text-ink ring-glass hover:bg-surface-2',
   ghost: 'text-ink-2 hover:bg-surface-2 hover:text-ink',
+  light: 'bg-white text-navy shadow-card hover:bg-white/90',
+  onDark: 'bg-white/8 text-white ring-1 ring-white/20 backdrop-blur hover:bg-white/14',
 };
 
 // Every size keeps a 44 px touch target.

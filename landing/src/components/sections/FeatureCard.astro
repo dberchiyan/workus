@@ -29,13 +29,13 @@ const Visual = VISUALS[feature.id];
 
 <article
   class:list={[
-    'reveal group flex flex-col overflow-hidden rounded-panel bg-surface shadow-card ring-glass',
+    'card-lift reveal group flex flex-col overflow-hidden rounded-panel bg-surface shadow-card ring-glass',
     wide && 'lg:col-span-2',
     wide ? 'lg:flex-row' : '',
   ]}
 >
   <!-- Text starts at the top in every card; a wide card's drawing fills the row's height. -->
-  <div class:list={['flex flex-col gap-4 p-6 sm:p-8', wide && 'lg:w-1/2']}>
+  <div class:list={['flex flex-col gap-4 p-6 max-lg:pt-5 sm:p-8', wide && 'lg:w-1/2']}>
     <span class="flex size-11 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
       <Icon name={feature.icon} class="size-5.5" />
     </span>
@@ -52,13 +52,13 @@ const Visual = VISUALS[feature.id];
   </div>
   <div
     class:list={[
-      'relative mt-auto flex items-center px-6 pb-6 sm:px-8 sm:pb-8',
-      wide && 'lg:mt-0 lg:w-1/2 lg:items-stretch lg:py-8 lg:pl-0',
+      'relative flex items-center px-6 pt-6 max-lg:order-first sm:px-8 sm:pt-8',
+      wide ? 'lg:w-1/2 lg:items-stretch lg:py-8 lg:pl-0' : 'lg:mt-auto lg:pt-0 lg:pb-8',
     ]}
   >
     <MockFrame
       label={`${feature.title} in Workus`}
-      class="flex w-full flex-col justify-center rounded-2xl bg-gradient-to-b from-surface-2 to-surface-2/40 p-4 ring-1 ring-line transition-transform duration-300 ease-out group-hover:-translate-y-1 motion-reduce:group-hover:translate-y-0"
+      class="flex w-full flex-col justify-center rounded-2xl bg-[radial-gradient(120%_70%_at_50%_0%,color-mix(in_oklch,var(--c-brand-glow)_22%,transparent),transparent_65%),linear-gradient(to_bottom,var(--c-surface-2),color-mix(in_oklch,var(--c-surface-2)_40%,transparent))] p-4 ring-1 ring-line transition-transform duration-300 ease-out group-hover:-translate-y-1 motion-reduce:group-hover:translate-y-0"
     >
       <Visual />
     </MockFrame>

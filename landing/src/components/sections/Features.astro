@@ -16,16 +16,17 @@ const WIDE = new Set(['reviews', 'calendar', 'insights']);
 <section
   id="features"
   aria-labelledby="features-title"
-  class="-scroll-mt-12 py-24 sm:-scroll-mt-20 sm:py-32"
+  class="-scroll-mt-12 py-20 sm:-scroll-mt-20 sm:py-32"
 >
   <Container>
     <SectionHeading
       id="features-title"
       eyebrow={features.eyebrow}
+      accent={features.titleAccent}
       title={features.title}
       lead={features.lead}
     />
-    <div class="mt-16 grid gap-5 lg:grid-cols-3">
+    <div class="mt-12 grid gap-4 sm:mt-16 sm:gap-5 lg:grid-cols-3">
       {features.items.map((feature) => (
         <FeatureCard feature={feature} wide={WIDE.has(feature.id)} />
       ))}
