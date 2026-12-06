@@ -83,11 +83,14 @@ jobs:
           cache-dependency-path: |
             backend/package-lock.json
             frontend/package-lock.json
+            landing/package-lock.json
             e2e/package-lock.json
       - run: npm ci
         working-directory: backend
       - run: npm ci
         working-directory: frontend
+      - run: npm ci
+        working-directory: landing
       - run: npm ci
         working-directory: e2e
       - run: npm run format:check && npm run lint && npm run typecheck

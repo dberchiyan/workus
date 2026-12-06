@@ -2,12 +2,17 @@ import { type BrowserContext, expect, type Page, test as base } from '@playwrigh
 
 import { type Account } from './accounts.ts';
 import { ApiSession } from './api.ts';
+import { HttpClient } from './http.ts';
 
 interface Fixtures {
     /** A fresh browser context signed in as the account (session from the login API), on the app's home page. */
     signInAs: (account: Account) => Promise<Page>;
     /** An API session of the account, for arranging data. */
     apiAs: (account: Account) => Promise<ApiSession>;
+    /** A raw HTTP client signed in as the account, for API tests that assert statuses and bodies. */
+    httpAs: (account: Pick<Account, 'email' | 'password'>) => Promise<HttpClient>;
+    /** A raw HTTP client with no session. */
+    visitor: HttpClient;
 }
 
 /**
@@ -45,6 +50,20 @@ export const test = base.extend<Fixtures>({
             return session;
         });
         await Promise.all(sessions.map(async (session) => session.dispose()));
+    },
+    httpAs: async ({ playwright }, use) => {
+        const clients: HttpClient[] = [];
+        await use(async (account) => {
+            const client = await HttpClient.signedIn(playwright.request, account);
+            clients.push(client);
+            return client;
+        });
+        await Promise.all(clients.map(async (client) => client.dispose()));
+    },
+    visitor: async ({ playwright }, use) => {
+        const client = await HttpClient.anonymous(playwright.request);
+        await use(client);
+        await client.dispose();
     },
 });
 
