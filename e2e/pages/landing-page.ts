@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { type Locator, type Page } from '@playwright/test';
@@ -9,9 +9,13 @@ const DROPPED_DIRECTIVE = 'upgrade-insecure-requests';
 
 /**
  * The production Content-Security-Policy of the landing, read from the proxy config. `upgrade-insecure-requests` is
- * dropped: the preview serves plain http, where it would rewrite every asset to an https URL nobody answers.
+ * dropped: the preview serves plain http, where it would rewrite every asset to an https URL nobody answers. The
+ * config is local only (excluded from git), so without it, as in CI, there is no policy to test.
  */
-export const productionCsp = (): string => {
+export const productionCsp = (): string | undefined => {
+    if (!existsSync(NGINX_CONF)) {
+        return undefined;
+    }
     const match = CSP_MAP.exec(readFileSync(NGINX_CONF, 'utf8'));
     if (!match?.[1]) {
         throw new Error(`No landing CSP found in ${NGINX_CONF}`);

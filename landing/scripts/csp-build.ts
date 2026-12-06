@@ -37,7 +37,8 @@ async function htmlFiles(dir: string): Promise<string[]> {
  * Makes the built pages pass the proxy's CSP (`style-src 'self'`, scripts by hash): every `style=""` attribute
  * becomes a `data-s` hook styled from one hashed stylesheet under `/_landing/` (the selector is doubled so it
  * outranks a single utility class, as the attribute did), and the build fails when an executable inline script is
- * not allowed by a hash in `deploy/nginx.conf`.
+ * not allowed by a hash in `deploy/nginx.conf`. That file is local only (excluded from git), so a build without
+ * it, as in CI, skips the hash check with a warning; the deploy builds with it.
  */
 export function cspBuild(): AstroIntegration {
   return {
@@ -68,14 +69,19 @@ export function cspBuild(): AstroIntegration {
         const sheetName = `_landing/inline.${shortHash(sheet)}.css`;
         await writeFile(join(root, sheetName), sheet);
 
-        const nginx = await readFile(NGINX_CONF, 'utf8');
+        const nginx = await readFile(NGINX_CONF, 'utf8').catch(() => null);
+        if (nginx === null) {
+          logger.warn(
+            'deploy/nginx.conf not found (it is local only): inline script hashes not checked',
+          );
+        }
         const missing = new Set<string>();
         for (const [file, html] of pages) {
           for (const match of html.matchAll(INLINE_SCRIPT)) {
             const hash = createHash('sha256')
               .update(match[1] ?? '')
               .digest('base64');
-            if (!nginx.includes(`'sha256-${hash}'`)) {
+            if (nginx !== null && !nginx.includes(`'sha256-${hash}'`)) {
               missing.add(`sha256-${hash}`);
             }
           }

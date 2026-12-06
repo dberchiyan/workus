@@ -129,6 +129,10 @@ test.describe('Landing', () => {
 
     test('loads without console errors under the production CSP', async ({ page }) => {
         const csp = productionCsp();
+        if (csp === undefined) {
+            test.skip(true, 'landing/deploy/nginx.conf is local only');
+            return;
+        }
         const errors: string[] = [];
         page.on('console', (message: ConsoleMessage) => {
             if (message.type() === 'error') {

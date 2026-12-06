@@ -92,5 +92,7 @@ tests/*.spec.ts        the first UI flows
 - Selectors are roles and accessible names — a broken label fails a test, as it would fail a screen-reader user.
 - Every test creates its own people and companies with unique names; nothing depends on test order.
 
-CI runs the suite in the `e2e` job after the backend and frontend jobs, with PostgreSQL as a service; a failed run
-uploads the HTML report, traces, screenshots and videos as the `playwright-report` artifact.
+CI runs the suite in two parallel jobs after the lint, backend and frontend jobs, each with its own PostgreSQL service:
+`e2e (api)` runs `tests/api`, `e2e (ui)` the UI flows and the landing. The `e2e` job merges their blob reports into one
+HTML report (the `playwright-report` artifact) and prints a summary (`scripts/ci-report.ts`) to its log and the run's
+summary page; a failed suite also uploads its traces, screenshots and videos as `test-results-<suite>`.

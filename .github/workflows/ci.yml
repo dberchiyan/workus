@@ -5,12 +5,17 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  backend:
+  lint-typecheck:
+    name: lint & typecheck
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     env:
       DATABASE_HOST: ci
       DATABASE_PORT: '5432'
@@ -23,36 +28,152 @@ jobs:
         with:
           node-version-file: backend/package.json
           cache: npm
-          cache-dependency-path: backend/package-lock.json
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+            landing/package-lock.json
+            e2e/package-lock.json
       - run: npm ci
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run i18n:check
-      - run: npm run build
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npm ci
+        working-directory: landing
+      - run: npm ci
+        working-directory: e2e
+      - name: backend
+        working-directory: backend
+        run: npm run format:check && npm run lint && npm run typecheck && npm run i18n:check
+      - name: frontend
+        working-directory: frontend
+        run: npm run format:check && npm run lint && npm run typecheck && npm run i18n:check
+      - name: landing
+        working-directory: landing
+        run: npm run format:check && npm run lint && npm run typecheck
+      - name: e2e
+        working-directory: e2e
+        run: npm run format:check && npm run lint && npm run typecheck
 
-  frontend:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: backend/package.json
+      - name: audit production dependencies
+        run: |
+          status=0
+          for package in backend frontend landing e2e; do
+            echo "::group::$package"
+            (cd "$package" && npm audit --omit=dev --audit-level=high) || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+  backend:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_USER: workus
+          POSTGRES_PASSWORD: workus
+          POSTGRES_DB: workus_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U workus"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: dev
+      NODE_ENV: development
+      PORT: '3000'
+      TZ: UTC
+      DATABASE_HOST: localhost
+      DATABASE_PORT: '5432'
+      DATABASE_NAME: workus_ci
+      DATABASE_USERNAME: workus
+      DATABASE_PASSWORD: workus
+      DB_POOL_SIZE: '10'
+      TRUST_PROXY_HOPS: '0'
+      SESSION_COOKIE_NAME: workus_session
+      COOKIE_SECURE: 'false'
+      COOKIE_SAME_SITE: lax
+      SESSION_IDLE_TIMEOUT_MINUTES: '60'
+      SESSION_ABSOLUTE_TIMEOUT_MINUTES: '1440'
+      CORS_ALLOWED_ORIGINS: http://localhost:4173
+      SUPPORTED_LOCALES: en
+      DEMO_MODE: 'false'
+      APP_URL: http://localhost:4173
+      BILLING_PROVIDER: fake
+      SHADOW_DATABASE_URL: postgresql://workus:workus@localhost:5432/workus_ci_shadow
+      PGPASSWORD: workus
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: backend/package.json
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: openapi.json matches the code
+        run: npm run openapi:check
+      - name: migrations apply to an empty database
+        run: npm run db:migrate:deploy
+      - name: migrations match the Prisma schema
+        run: |
+          psql -h localhost -U workus -d workus_ci -c 'CREATE DATABASE workus_ci_shadow'
+          npm run db:check
+
+  frontend:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: frontend/package.json
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            landing/package-lock.json
       - run: npm ci
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run i18n:check
-      - run: npm run build
+        working-directory: frontend
+      - name: API types match openapi.json
+        working-directory: frontend
+        run: |
+          npm run generate:api
+          git diff --exit-code -- src/shared || {
+            echo "::error::API types are stale — run npm run generate:api in frontend"
+            exit 1
+          }
+      - name: build with the bundle budget
+        working-directory: frontend
+        run: npm run build
+      - run: npm ci
+        working-directory: landing
+      - name: landing build with the CSP check
+        working-directory: landing
+        run: npm run build
 
-  e2e:
+  e2e-suite:
+    name: e2e (${{ matrix.suite }})
     runs-on: ubuntu-latest
-    needs: [backend, frontend]
+    needs: [lint-typecheck, backend, frontend]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: api
+            paths: tests/api
+          - suite: ui
+            paths: tests/ui tests/landing tests/*.spec.ts
     services:
       postgres:
         image: postgres:18.6-alpine
@@ -93,17 +214,65 @@ jobs:
         working-directory: landing
       - run: npm ci
         working-directory: e2e
-      - run: npm run format:check && npm run lint && npm run typecheck
-        working-directory: e2e
       - run: npx playwright install --with-deps chromium
         working-directory: e2e
-      - run: npm test
+      - run: npx playwright test ${{ matrix.paths }}
         working-directory: e2e
+      - name: name the blob report after the suite
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        run: mv blob-report/*.zip blob-report/report-${{ matrix.suite }}.zip
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: blob-report-${{ matrix.suite }}
+          path: e2e/blob-report
+          retention-days: 1
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
-          path: |
-            e2e/playwright-report
-            e2e/test-results
+          name: test-results-${{ matrix.suite }}
+          path: e2e/test-results
           retention-days: 7
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [e2e-suite]
+    if: ${{ !cancelled() }}
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: e2e/package.json
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: npm ci
+        if: ${{ needs.e2e-suite.result != 'skipped' }}
+      - uses: actions/download-artifact@v4
+        if: ${{ needs.e2e-suite.result != 'skipped' }}
+        with:
+          pattern: blob-report-*
+          path: e2e/all-blob-reports
+          merge-multiple: true
+      - name: merge the suites into one HTML report
+        if: ${{ needs.e2e-suite.result != 'skipped' }}
+        run: npx playwright merge-reports --reporter html all-blob-reports
+      - name: report
+        if: ${{ needs.e2e-suite.result != 'skipped' }}
+        run: |
+          npx playwright merge-reports --reporter json all-blob-reports > report.json
+          node scripts/ci-report.ts report.json
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && needs.e2e-suite.result != 'skipped' }}
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 14
+      - name: every suite passed
+        if: ${{ needs.e2e-suite.result != 'success' }}
+        run: |
+          echo "::error::e2e suites: ${{ needs.e2e-suite.result }}"
+          exit 1

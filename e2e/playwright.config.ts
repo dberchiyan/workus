@@ -24,7 +24,7 @@ export default defineConfig({
     retries: isCI ? 1 : 0,
     timeout: TEST_TIMEOUT_MS,
     expect: { timeout: EXPECT_TIMEOUT_MS },
-    reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
+    reporter: isCI ? [['list'], ['blob']] : [['list'], ['html', { open: 'never' }]],
     use: {
         baseURL: WEB_URL,
         locale: 'en-US',
