@@ -61,10 +61,11 @@ export function ProfileTabs({ employee, mock }: ProfileTabsProps): ReactElement 
                 ))}
             </Tabs>
             <div
+                key={tab}
                 role="tabpanel"
                 id={`${baseId}-panel-${tab}`}
                 aria-labelledby={`${baseId}-tab-${tab}`}
-                className="min-w-0 flex-1"
+                className="app-enter min-w-0 flex-1 [--enter-rise:0.5rem]"
             >
                 {tab === 'info' && <ProfileInfoTab employee={employee} mock={mock} />}
                 {tab === 'files' && <ProfileFilesTab mock={mock} />}

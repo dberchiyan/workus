@@ -33,7 +33,7 @@ export function CalendarBar({ request, span, href }: CalendarBarProps): ReactEle
         days: t('requests.days', { count: request.days }),
     });
     const className = cn(
-        'relative mx-0.5 flex h-9 min-w-0 items-center gap-1 overflow-hidden rounded-md px-1.5 no-underline',
+        'app-bar-in relative mx-0.5 flex h-9 min-w-0 items-center gap-1 overflow-hidden rounded-md px-1.5 no-underline',
         'outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary',
         pending
             ? 'border border-dashed border-text-disabled bg-badge-neutral-background text-text-secondary'

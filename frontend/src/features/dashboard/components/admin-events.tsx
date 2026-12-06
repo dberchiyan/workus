@@ -78,7 +78,7 @@ export function AdminEvents(): ReactElement {
     ];
 
     return (
-        <section aria-labelledby="events-heading" className="flex flex-col gap-4">
+        <section aria-labelledby="events-heading" className="app-enter flex flex-col gap-4 [--enter-delay:200ms]">
             <Typography id="events-heading" variant="h5" component="h2" className="sr-only">
                 {t('events.heading')}
             </Typography>

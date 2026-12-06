@@ -92,7 +92,7 @@ export function CalendarGrid({
                         ))}
                     </tr>
                 </thead>
-                <tbody>
+                <tbody className="app-stagger-rows">
                     {!rows &&
                         SKELETON_ROWS.map((key) => (
                             <tr key={key}>

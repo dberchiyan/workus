@@ -113,7 +113,7 @@ export function SettingsPage(): ReactElement {
                         ))}
                     </ul>
                 </nav>
-                <div className="min-w-0">
+                <div key={section} className="app-enter min-w-0">
                     {section === 'account' && <AccountSection />}
                     {section === 'sessions' && <SessionsSection />}
                     {section === 'security' && <SecuritySection />}

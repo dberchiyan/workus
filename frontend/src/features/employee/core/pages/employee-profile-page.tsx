@@ -77,7 +77,7 @@ export function EmployeeProfilePage(): ReactElement {
     return (
         <div className="flex flex-col gap-4">
             {back}
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="app-stagger grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <div className="flex min-w-0 lg:col-span-2">
                     <ProfileHeader employee={employee} headingRef={headingRef} />
                 </div>

@@ -80,7 +80,7 @@ export function EmployeeTable({ employees, params, onSort }: EmployeeTableProps)
                     </TableCell>
                 </TableRow>
             </TableHead>
-            <TableBody>
+            <TableBody className="app-stagger-rows">
                 {employees.map((employee) => (
                     <TableRow key={employee.id} hover className="relative h-15 cursor-pointer">
                         <TableCell component="th" scope="row">

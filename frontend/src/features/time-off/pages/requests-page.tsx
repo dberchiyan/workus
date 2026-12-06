@@ -32,7 +32,7 @@ export function RequestsPage(): ReactElement {
     );
 
     return (
-        <div className="flex flex-col gap-8">
+        <div className="app-stagger flex flex-col gap-8 [--enter-step:70ms]">
             <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                     <Typography ref={headingRef} tabIndex={-1} variant="h4" component="h1" className="outline-none">

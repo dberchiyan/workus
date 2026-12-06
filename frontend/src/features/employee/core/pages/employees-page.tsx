@@ -69,7 +69,7 @@ export function EmployeesPage(): ReactElement {
                 />
             )}
             <EmployeeStatsCards />
-            <div className="flex flex-col gap-4">
+            <div className="app-enter flex flex-col gap-4 [--enter-delay:180ms]">
                 <CategoryTabs
                     counts={counts}
                     categoryId={params.categoryId}

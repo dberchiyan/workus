@@ -77,7 +77,7 @@ export function AdminOverview(): ReactElement {
 
     return (
         <ul
-            className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 lg:grid-cols-4"
+            className="app-stagger m-0 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 lg:grid-cols-4"
             aria-busy={dashboard.isPending}
         >
             <li>

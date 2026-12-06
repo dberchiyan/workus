@@ -252,8 +252,9 @@ export const seedTimeOff = async (
 const MINUTE_MS = 60_000;
 
 /**
- * Slot `k` of a type: it starts today and was made this morning, minutes apart (never before
- * today's start, UTC); a vacation runs a few working days, a sick leave one or two.
+ * Slot `k` of a type: it starts today (the next Monday at a weekend, so the demo never shows requests on days off)
+ * and was made this morning, minutes apart (never before today's start, UTC); a vacation runs a few working days, a
+ * sick leave one or two.
  */
 const pendingSlot = (
     type: TimeOffType,
@@ -263,20 +264,21 @@ const pendingSlot = (
 ): { start: Date; end: Date; note: string | null; createdAt: Date } => {
     const minutesAgo = (type === TimeOffType.SICK_DAY ? 10 : 25) + 35 * k;
     const createdAt = new Date(Math.max(today.getTime(), now - minutesAgo * MINUTE_MS));
+    const start = weekday(today);
     if (type === TimeOffType.SICK_DAY) {
         return {
-            start: today,
-            end: plusWorkingDays(today, 1 + (k % 2)),
+            start,
+            end: plusWorkingDays(start, 1 + (k % 2)),
             note: ['Flu', 'Migraine', 'Doctor said to stay home'][k % 3] ?? null,
             createdAt,
         };
     }
     if (type === TimeOffType.DAY_OFF) {
-        return { start: today, end: plusWorkingDays(today, 1), note: 'Moving house', createdAt };
+        return { start, end: plusWorkingDays(start, 1), note: 'Moving house', createdAt };
     }
     return {
-        start: today,
-        end: plusWorkingDays(today, 3 + (k % 2)),
+        start,
+        end: plusWorkingDays(start, 3 + (k % 2)),
         note: ['Visiting family', 'Wedding abroad', null][k % 3] ?? null,
         createdAt,
     };

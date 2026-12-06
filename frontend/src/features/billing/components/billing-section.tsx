@@ -56,7 +56,7 @@ function CurrentPlan({ billing, onKeep }: { billing: Billing; onKeep: () => void
     const statusKey = billing.isGrantedPlan ? 'GRANTED' : billing.status;
     const tone = statusKey === 'PAST_DUE' ? 'danger' : statusKey === 'NONE' ? 'neutral' : 'success';
     return (
-        <div className="flex flex-col gap-4">
+        <div className="app-stagger flex flex-col gap-4 [--enter-rise:0.5rem]">
             <div className="flex flex-wrap items-center gap-3">
                 <Typography variant="h5" component="p">
                     {planName}

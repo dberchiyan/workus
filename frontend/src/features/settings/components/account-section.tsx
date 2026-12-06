@@ -26,7 +26,7 @@ export function AccountSection(): ReactElement {
     const [isEditOpen, setIsEditOpen] = useState(false);
     const editButtonRef = useRef<HTMLButtonElement>(null);
     return (
-        <div className="flex flex-col gap-4">
+        <div className="app-stagger flex flex-col gap-4 [--enter-rise:0.5rem]">
             <SettingsCard
                 id="settings-profile"
                 title={t('account.profile.title')}

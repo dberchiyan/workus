@@ -16,7 +16,7 @@ export interface EmployeeCardListProps {
 export function EmployeeCardList({ employees }: EmployeeCardListProps): ReactElement {
     const { t, i18n } = useTranslation('employee');
     return (
-        <ul className="m-0 flex list-none flex-col divide-y divide-divider p-0">
+        <ul className="app-stagger-rows m-0 flex list-none flex-col divide-y divide-divider p-0">
             {employees.map((employee) => (
                 <li key={employee.id} className="relative flex flex-col gap-3 px-4 py-4">
                     <div className="flex items-start justify-between gap-3">

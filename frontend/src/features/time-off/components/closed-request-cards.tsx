@@ -11,7 +11,7 @@ import { TimeOffStatusChip, TimeOffTypeChip } from './time-off-chips';
 export function ClosedRequestCards({ requests }: { requests: readonly ManagedRequest[] }): ReactElement {
     const { t, i18n } = useTranslation('timeOff');
     return (
-        <ul className="m-0 flex list-none flex-col divide-y divide-divider p-0">
+        <ul className="app-stagger-rows m-0 flex list-none flex-col divide-y divide-divider p-0">
             {requests.map((request) => {
                 const period = formatPeriod(request.startsAt, request.endsAt, i18n.language);
                 const type = t(`types.${request.type}`);

@@ -42,7 +42,7 @@ export function ClosedRequestsTable({ requests }: { requests: readonly ManagedRe
                     ))}
                 </TableRow>
             </TableHead>
-            <TableBody>
+            <TableBody className="app-stagger-rows">
                 {requests.map((request) => {
                     const period = formatPeriod(request.startsAt, request.endsAt, i18n.language);
                     const type = t(`types.${request.type}`);

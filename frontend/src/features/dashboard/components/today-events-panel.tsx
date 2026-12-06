@@ -39,7 +39,7 @@ export function TodayEventsPanel(props: TodayEventsPanelProps): ReactElement {
     const requestTotal = requests.data?.totalElements;
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="app-stagger flex flex-col gap-4">
             {nothing && (
                 <Typography variant="body2" color="textSecondary">
                     {t('events.today.nothing')}
@@ -79,7 +79,7 @@ export function TodayEventsPanel(props: TodayEventsPanelProps): ReactElement {
                     ))}
                 </EventList>
             </EventCard>
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="app-stagger grid grid-cols-1 gap-4 [--enter-delay:80ms] lg:grid-cols-2">
                 <ReviewsEventCard
                     id="events-today-reviews"
                     query={reviews}

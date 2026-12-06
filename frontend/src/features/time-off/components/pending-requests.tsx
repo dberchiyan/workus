@@ -78,7 +78,7 @@ export function PendingRequests({ params, now, busyId, onDecide }: PendingReques
                 </div>
             ) : (
                 <>
-                    <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 xl:grid-cols-3">
+                    <ul className="app-stagger m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 xl:grid-cols-3">
                         {items.map((request) => (
                             <li key={request.id}>
                                 <PendingRequestCard

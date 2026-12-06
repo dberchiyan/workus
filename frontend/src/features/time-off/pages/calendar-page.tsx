@@ -50,7 +50,7 @@ export function CalendarPage(): ReactElement {
     const holidays = new Map((rows ? (data?.holidays ?? []) : []).map((day) => [day.heldAt, day.name]));
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="app-stagger flex flex-col gap-6 [--enter-step:70ms]">
             <div className="flex flex-col gap-1">
                 <Typography ref={headingRef} tabIndex={-1} variant="h4" component="h1" className="outline-none">
                     {t('calendar.page.title')}

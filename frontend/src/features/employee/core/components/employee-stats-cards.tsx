@@ -40,7 +40,7 @@ export function EmployeeStatsCards(): ReactElement {
         isPending ? undefined : isError ? '—' : format(data);
 
     return (
-        <section aria-busy={isPending} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <section aria-busy={isPending} className="app-stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <StatCard
                 title={t('stats.total')}
                 value={show((s) => formatCount(s.totalActive, locale))}

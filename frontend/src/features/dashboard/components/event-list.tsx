@@ -12,6 +12,8 @@ export interface EventListProps {
 /** The rows of an event card; a container, so rows switch layout by the card's width. */
 export function EventList({ paged, stale, children }: EventListProps): ReactElement {
     return (
-        <ul className={cn('@container m-0 list-none p-0', paged && 'min-h-80', stale && 'opacity-60')}>{children}</ul>
+        <ul className={cn('app-stagger-rows @container m-0 list-none p-0', paged && 'min-h-80', stale && 'opacity-60')}>
+            {children}
+        </ul>
     );
 }

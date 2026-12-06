@@ -126,6 +126,56 @@
     }
 }
 
+@keyframes enter-rise {
+    from {
+        opacity: 0;
+        transform: translateY(var(--enter-rise, 0.75rem));
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .app-enter,
+    :is(.app-stagger, .app-stagger-rows) > * {
+        animation: enter-rise 460ms cubic-bezier(0.2, 0, 0, 1) backwards;
+        animation-delay: calc(var(--enter-delay, 0ms) + var(--enter-i, 0) * var(--enter-step, 50ms));
+    }
+    .app-stagger-rows > * {
+        --enter-rise: 0.375rem;
+        --enter-step: 35ms;
+        animation-duration: 360ms;
+    }
+    :is(.app-stagger, .app-stagger-rows) > :nth-child(2) {
+        --enter-i: 1;
+    }
+    :is(.app-stagger, .app-stagger-rows) > :nth-child(3) {
+        --enter-i: 2;
+    }
+    :is(.app-stagger, .app-stagger-rows) > :nth-child(4) {
+        --enter-i: 3;
+    }
+    :is(.app-stagger, .app-stagger-rows) > :nth-child(5) {
+        --enter-i: 4;
+    }
+    :is(.app-stagger, .app-stagger-rows) > :nth-child(n + 6) {
+        --enter-i: 5;
+    }
+}
+
+@keyframes bar-in {
+    from {
+        opacity: 0;
+        transform: translateX(-0.5rem);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .app-bar-in {
+        animation: bar-in 420ms cubic-bezier(0.2, 0, 0, 1) 240ms backwards;
+    }
+}
+
+:root:active-view-transition :is(.app-enter, .app-bar-in, :is(.app-stagger, .app-stagger-rows) > *) {
+    animation-play-state: paused;
+}
+
 .app-brand-backdrop {
     overflow: hidden;
     background:

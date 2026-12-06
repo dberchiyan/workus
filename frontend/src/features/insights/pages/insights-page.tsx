@@ -65,7 +65,7 @@ export function InsightsPage(): ReactElement {
 
     return (
         <LazyMotion features={domAnimation} strict>
-            <div className="flex flex-col gap-6">
+            <div className="app-stagger flex flex-col gap-6 [--enter-step:70ms]">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div className="flex flex-col gap-1">
                         <Typography ref={headingRef} tabIndex={-1} variant="h4" component="h1" className="outline-none">
