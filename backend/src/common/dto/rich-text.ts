@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const FEEDBACK_MAX_TEXT = 2000;
+export const RICH_TEXT_MAX_LENGTH = 2000;
 const MAX_DEPTH = 6;
 const MAX_NODES = 1000;
 
@@ -13,7 +13,7 @@ const MarkSchema = z.strictObject({ type: z.enum(['bold', 'italic']) });
 
 const TextSchema = z.strictObject({
     type: z.literal('text'),
-    text: z.string().min(1).max(FEEDBACK_MAX_TEXT),
+    text: z.string().min(1).max(RICH_TEXT_MAX_LENGTH),
     marks: z.array(MarkSchema).max(2).optional(),
 });
 const HardBreakSchema = z.strictObject({ type: z.literal('hardBreak') });
@@ -77,16 +77,23 @@ const depthOf = (node: unknown): number => {
     return 1 + children.reduce((max: number, child: unknown) => Math.max(max, depthOf(child)), 0);
 };
 
-export const RichTextDocSchema: z.ZodType<RichTextDoc> = z
-    .strictObject({ type: z.literal('doc'), content: z.array(BlockSchema).min(1).max(MAX_NODES) })
-    .refine((doc) => richTextLength(doc) <= FEEDBACK_MAX_TEXT, 'validation.feedback.textTooLong')
-    .refine((doc) => depthOf(doc) <= MAX_DEPTH * 2, 'validation.invalid');
+/**
+ * API-14: a TipTap document from the whitelist (paragraphs, lists, bold, italic) with at most
+ * RICH_TEXT_MAX_LENGTH characters of text; the message names the field that holds it.
+ */
+export const richTextDocSchema = (tooLongMessage: string): z.ZodType<RichTextDoc> =>
+    z
+        .strictObject({ type: z.literal('doc'), content: z.array(BlockSchema).min(1).max(MAX_NODES) })
+        .refine((doc) => richTextLength(doc) <= RICH_TEXT_MAX_LENGTH, tooLongMessage)
+        .refine((doc) => depthOf(doc) <= MAX_DEPTH * 2, 'validation.invalid');
 
-/** A document with no text is "no feedback". */
+const StoredRichTextSchema = richTextDocSchema('validation.invalid');
+
+/** A document with no text counts as none. */
 export const isEmptyRichText = (doc: RichTextDoc): boolean => richTextLength(doc) === 0;
 
-/** Parses a stored value (jsonb) — anything not a valid document reads as no feedback. */
+/** Parses a stored value (jsonb) — anything not a valid document reads as no text. */
 export const readRichText = (value: unknown): RichTextDoc | null => {
-    const parsed = RichTextDocSchema.safeParse(value);
+    const parsed = StoredRichTextSchema.safeParse(value);
     return parsed.success ? parsed.data : null;
 };

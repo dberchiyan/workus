@@ -2,13 +2,13 @@ import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 import { AmountInputSchema } from '../../../../../common/dto/money';
+import { richTextDocSchema } from '../../../../../common/dto/rich-text';
 import { REVIEW_STATUSES, ReviewStatus } from '../../service/review-status';
-import { RichTextDocSchema } from '../../service/rich-text';
 
 export const TITLE_MAX_LENGTH = 150;
 export const MAX_RESPONSIBLES = 10;
 
-const feedback = RichTextDocSchema.nullable().optional();
+const feedback = richTextDocSchema('validation.feedback.textTooLong').nullable().optional();
 
 export const ReviewStatusSchema = z.enum(REVIEW_STATUSES).meta({ id: 'ReviewStatus' });
 

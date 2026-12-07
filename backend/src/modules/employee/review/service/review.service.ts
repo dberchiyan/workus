@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 
+import { isEmptyRichText, type RichTextDoc } from '../../../../common/dto/rich-text';
 import {
     BusinessRuleException,
     ConcurrentModificationException,
@@ -27,7 +28,6 @@ import type {
 import { reviewCreatedChanges, reviewDeletedChanges, reviewUpdatedChanges } from './review-audit';
 import { ReviewKind, STARTING_REVIEW_TITLE } from './review-kind';
 import { ReviewStatus } from './review-status';
-import { isEmptyRichText, type RichTextDoc } from './rich-text';
 
 /** Salary history = completed reviews with a salary, oldest first. */
 const salaryOverview = (reviews: ReviewRecord[]): SalaryOverview => {

@@ -59,6 +59,12 @@ const responsibleCandidateWhere = (organisationId: string): Prisma.UserWhereInpu
     role: { in: [...ADMIN_ROLES] },
 });
 
+/** Admins and owners, and people employed today (a task is given to someone who still works here). */
+const taskAssigneeCandidateWhere = (organisationId: string, today: Date): Prisma.UserWhereInput => ({
+    organisationId,
+    OR: [{ role: { in: [...ADMIN_ROLES] } }, { employee: { is: activeOn(today) } }],
+});
+
 const averageRowsSchema = z.array(z.object({ days: z.number() }));
 
 const birthdayRowsSchema = z.array(
@@ -403,10 +409,34 @@ export class EmployeeRepository {
     }
 
     findResponsibleCandidates(organisationId: string, searchTerms: string[]): Promise<ResponsibleCandidateRecord[]> {
+        return this.findCandidates(responsibleCandidateWhere(organisationId), searchTerms);
+    }
+
+    findTaskAssigneeCandidates(
+        organisationId: string,
+        searchTerms: string[],
+        today: Date,
+    ): Promise<ResponsibleCandidateRecord[]> {
+        return this.findCandidates(taskAssigneeCandidateWhere(organisationId, today), searchTerms);
+    }
+
+    countTaskAssigneeCandidates(organisationId: string, userIds: string[], today: Date): Promise<number> {
+        return this.txHost.tx.user.count({
+            where: { AND: [{ id: { in: userIds } }, taskAssigneeCandidateWhere(organisationId, today)] },
+        });
+    }
+
+    async countResponsibleCandidates(organisationId: string, userIds: string[]): Promise<number> {
+        return this.txHost.tx.user.count({
+            where: { AND: [{ id: { in: userIds } }, responsibleCandidateWhere(organisationId)] },
+        });
+    }
+
+    private findCandidates(where: Prisma.UserWhereInput, searchTerms: string[]): Promise<ResponsibleCandidateRecord[]> {
         return this.txHost.tx.user.findMany({
             where: {
                 AND: [
-                    responsibleCandidateWhere(organisationId),
+                    where,
                     ...searchTerms.map((term): Prisma.UserWhereInput => ({
                         OR: [
                             { firstName: { contains: term, mode: 'insensitive' } },
@@ -419,12 +449,6 @@ export class EmployeeRepository {
             select: responsibleCandidateSelect,
             orderBy: [{ firstName: 'asc' }, { lastName: 'asc' }, { id: 'asc' }],
             take: MAX_CANDIDATES,
-        });
-    }
-
-    async countResponsibleCandidates(organisationId: string, userIds: string[]): Promise<number> {
-        return this.txHost.tx.user.count({
-            where: { AND: [{ id: { in: userIds } }, responsibleCandidateWhere(organisationId)] },
         });
     }
 }

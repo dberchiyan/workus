@@ -1,10 +1,10 @@
+import { readRichText } from '../../../../../common/dto/rich-text';
 import { toMoney } from '../../../../../common/persistence/money';
 import { isoDay as isoDate } from '../../../../../common/time/iso-day';
 import type { ReviewRecord } from '../../repository/record/review.record';
 import type { EmployeeReviews, SalaryPoint } from '../../service/review.types';
 import { isReviewKind, ReviewKind } from '../../service/review-kind';
 import { isReviewStatus, ReviewStatus } from '../../service/review-status';
-import { readRichText } from '../../service/rich-text';
 import type { EmployeeReviewsResponse, ReviewResponse } from '../dto/review.response';
 
 const money = (point: SalaryPoint | null) => (point ? toMoney(point.amount, point.currency) : null);

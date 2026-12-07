@@ -140,6 +140,26 @@ export class AuditEventRepository {
         return new Set(idRowsSchema.parse(rows).map((row) => row.id));
     }
 
+    /** The latest events of one target, newest first, and how many it has in all. */
+    async findLatestByTarget(
+        organisationId: string,
+        targetType: string,
+        targetId: string,
+        take: number,
+    ): Promise<{ content: AuditEventRecord[]; totalElements: number }> {
+        const where = { organisationId, targetType, targetId } satisfies Prisma.AuditEventWhereInput;
+        const [totalElements, content] = await Promise.all([
+            this.txHost.tx.auditEvent.count({ where }),
+            this.txHost.tx.auditEvent.findMany({
+                where,
+                select: auditEventSelect,
+                orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+                take,
+            }),
+        ]);
+        return { content, totalElements };
+    }
+
     /** Oldest first; bounded (a request has a handful of events). */
     findByTargets(organisationId: string, targetIds: string[]): Promise<AuditEventRecord[]> {
         return this.txHost.tx.auditEvent.findMany({

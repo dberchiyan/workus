@@ -30,6 +30,8 @@ export const AuditValueSchema = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('timeOffStatus'), status: z.string().max(MAX_TYPE_LENGTH) }),
     z.object({ kind: z.literal('number'), number: z.number().int() }),
     z.object({ kind: z.literal('flag'), flag: z.boolean() }),
+    z.object({ kind: z.literal('taskColumn'), column: z.string().max(MAX_TYPE_LENGTH) }),
+    z.object({ kind: z.literal('taskPriority'), priority: z.string().max(MAX_TYPE_LENGTH) }),
 ]);
 export type AuditValue = z.infer<typeof AuditValueSchema>;
 
@@ -68,6 +70,12 @@ export const AuditField = {
     RECURRING: 'isRecurring',
     ROLE: 'role',
     PLAN: 'plan',
+    PRIORITY: 'priority',
+    DUE_AT: 'dueAt',
+    COLUMN: 'column',
+    ASSIGNEES: 'assignees',
+    LINKED_EMPLOYEE: 'linkedEmployee',
+    DESCRIPTION: 'description',
 } as const;
 export type AuditField = (typeof AuditField)[keyof typeof AuditField];
 export const AUDIT_FIELDS = Object.values(AuditField) as [AuditField, ...AuditField[]];
@@ -94,6 +102,8 @@ export const auditValue = {
     timeOffStatus: (status: string): AuditValue => ({ kind: 'timeOffStatus', status }),
     number: (number: number): AuditValue => ({ kind: 'number', number }),
     flag: (flag: boolean): AuditValue => ({ kind: 'flag', flag }),
+    taskColumn: (column: string): AuditValue => ({ kind: 'taskColumn', column }),
+    taskPriority: (priority: string): AuditValue => ({ kind: 'taskPriority', priority }),
 };
 
 /** Deep equality for JSON values; jsonb reorders object keys, so key order is ignored. */

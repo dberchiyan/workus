@@ -695,6 +695,19 @@ export class EmployeeService {
         );
     }
 
+    /** For the task module: are all these users admins, owners or employed today (possible assignees)? */
+    async areTaskAssigneeCandidates(organisationId: string, userIds: string[]): Promise<boolean> {
+        const unique = [...new Set(userIds)];
+        return (
+            (await this.employeeRepository.countTaskAssigneeCandidates(organisationId, unique, todayUtc())) ===
+            unique.length
+        );
+    }
+
+    taskAssigneeCandidates(organisationId: string, search: string | undefined): Promise<ResponsibleCandidateRecord[]> {
+        return this.employeeRepository.findTaskAssigneeCandidates(organisationId, toSearchTerms(search), todayUtc());
+    }
+
     positionOptions(organisationId: string): Promise<PositionOptionRecord[]> {
         return this.employeeRepository.findPositionOptions(organisationId);
     }

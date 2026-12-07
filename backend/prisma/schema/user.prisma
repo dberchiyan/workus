@@ -24,6 +24,9 @@ model User {
   notifications         Notification[]              @relation("NotificationRecipient")
   notificationsCaused   Notification[]              @relation("NotificationActor")
   organisationsDecided  Organisation[]              @relation("OrganisationDecider")
+  tasksCreated          Task[]                      @relation("TaskCreator")
+  taskAssignments       TaskAssignee[]              @relation("TaskAssigneeUser")
+  taskComments          TaskComment[]               @relation("TaskCommentAuthor")
 
   @@unique([email], map: "uq_users_email")
   @@unique([organisationId, id], map: "uq_users_organisation_id_id")

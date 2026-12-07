@@ -111,4 +111,47 @@ export class PermissionService {
         });
         return count > 0;
     }
+
+    /** The task belongs to the organisation. */
+    async isOrganisationTask(organisationId: string, taskId: string): Promise<boolean> {
+        const count = await this.prisma.task.count({ where: { id: taskId, organisationId } });
+        return count > 0;
+    }
+
+    /** The task of the organisation is assigned to the user or linked to the user's employee record. */
+    async isVisibleTask(organisationId: string, userId: string, taskId: string): Promise<boolean> {
+        const count = await this.prisma.task.count({
+            where: {
+                id: taskId,
+                organisationId,
+                OR: [{ assignees: { some: { userId } } }, { linkedEmployee: { is: { userId } } }],
+            },
+        });
+        return count > 0;
+    }
+
+    /** The task of the organisation is assigned to the user. */
+    async isAssignedTask(organisationId: string, userId: string, taskId: string): Promise<boolean> {
+        const count = await this.prisma.taskAssignee.count({ where: { organisationId, taskId, userId } });
+        return count > 0;
+    }
+
+    /** The comment is on this task of the organisation (whole chain). */
+    async isOrganisationTaskComment(organisationId: string, taskId: string, commentId: string): Promise<boolean> {
+        const count = await this.prisma.taskComment.count({ where: { id: commentId, organisationId, taskId } });
+        return count > 0;
+    }
+
+    /** The user wrote this comment, and it is on this task of the organisation (whole chain). */
+    async isTaskCommentAuthor(
+        organisationId: string,
+        userId: string,
+        taskId: string,
+        commentId: string,
+    ): Promise<boolean> {
+        const count = await this.prisma.taskComment.count({
+            where: { id: commentId, organisationId, taskId, authorId: userId },
+        });
+        return count > 0;
+    }
 }

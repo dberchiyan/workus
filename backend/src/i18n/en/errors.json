@@ -80,5 +80,11 @@
         "positionInUse": "People hold this position — give them another one first",
         "tooManyDepartments": "A company can have at most {max} departments",
         "tooManyPositions": "A company can have at most {max} positions"
+    },
+    "task": {
+        "assigneeNotAvailable": "One of the chosen people can no longer be given tasks — choose again",
+        "linkedEmployeeNotFound": "This employee no longer exists — choose another",
+        "neighbourNotFound": "The board changed meanwhile — reload and move the card again",
+        "neighboursOutOfOrder": "The board changed meanwhile — reload and move the card again"
     }
 }

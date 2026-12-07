@@ -36,6 +36,9 @@ model Organisation {
   notifications              Notification[]
   auditEvents                AuditEvent[]
   billingEvents              BillingEvent[]
+  tasks                      Task[]
+  taskAssignees              TaskAssignee[]
+  taskComments               TaskComment[]
 
   @@index([status, createdAt], map: "idx_organisations_status_created_at")
   @@index([subscriptionStatus, pastDueAt], map: "idx_organisations_subscription_status_past_due_at")

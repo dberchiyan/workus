@@ -33,6 +33,17 @@ const adminOfRequest = async (
     isAdmin(principal) &&
     orNotFound(await permissions.isOrganisationTimeOffRequest(principal.organisationId, requestId));
 
+/** Admin: the task is of the caller's organisation (else 404). Others: `isVisible` decides (else 403). */
+const taskAccess = async (
+    principal: Principal,
+    taskId: string,
+    permissions: PermissionService,
+    isVisible: () => Promise<boolean>,
+): Promise<boolean> =>
+    isAdmin(principal)
+        ? orNotFound(await permissions.isOrganisationTask(principal.organisationId, taskId))
+        : isVisible();
+
 export const can = {
     ownAccount: policy([], () => true, 'account'),
     authenticated: policy([], () => true),
@@ -147,5 +158,46 @@ export const can = {
                 principal.userId,
                 args.requestId ?? '',
             )),
+    ),
+    /** Platform admins run the jobs: they span every organisation. */
+    runJobs: policy([], (principal) => principal.hasAuthority('PLATFORM_ADMIN'), 'platform'),
+    /** Every member sees the board; what it holds depends on the role (the service scopes the query). */
+    viewTasks: policy([], () => true),
+    /** Admins and owners create tasks. */
+    manageTasks: policy([], isAdmin),
+    /** Admins: any task of the organisation; others: tasks assigned to them or linked to their record. */
+    viewTask: policy(['taskId'], (principal, args, permissions) =>
+        taskAccess(principal, args.taskId ?? '', permissions, () =>
+            permissions.isVisibleTask(principal.organisationId, principal.userId, args.taskId ?? ''),
+        ),
+    ),
+    /** Admins and owners edit and delete; never an employee (403). */
+    manageTask: policy(['taskId'], (principal, args, permissions) =>
+        taskAccess(principal, args.taskId ?? '', permissions, () => Promise.resolve(false)),
+    ),
+    /** Admins: any task; others: only tasks assigned to them (a linked task is read-only for them). */
+    moveTask: policy(['taskId'], (principal, args, permissions) =>
+        taskAccess(principal, args.taskId ?? '', permissions, () =>
+            permissions.isAssignedTask(principal.organisationId, principal.userId, args.taskId ?? ''),
+        ),
+    ),
+    /** Same people as moving: admins, and the task's assignees. */
+    commentTask: policy(['taskId'], (principal, args, permissions) =>
+        taskAccess(principal, args.taskId ?? '', permissions, () =>
+            permissions.isAssignedTask(principal.organisationId, principal.userId, args.taskId ?? ''),
+        ),
+    ),
+    /** Only the author edits or deletes a comment; an admin's foreign task or comment id is 404. */
+    editTaskComment: policy(['taskId', 'commentId'], async (principal, args, permissions) => {
+        const taskId = args.taskId ?? '';
+        const commentId = args.commentId ?? '';
+        if (isAdmin(principal)) {
+            orNotFound(await permissions.isOrganisationTaskComment(principal.organisationId, taskId, commentId));
+        }
+        return permissions.isTaskCommentAuthor(principal.organisationId, principal.userId, taskId, commentId);
+    }),
+    /** Admin, and the employee in the path is of the caller's organisation. */
+    viewEmployeeTasks: policy(['employeeId'], (principal, args, permissions) =>
+        adminOfEmployee(principal, args.employeeId ?? '', permissions),
     ),
 } as const;

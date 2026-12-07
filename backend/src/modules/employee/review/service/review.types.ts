@@ -1,7 +1,7 @@
+import type { RichTextDoc } from '../../../../common/dto/rich-text';
 import type { Decimal } from '../../../../common/persistence/money';
 import type { ReviewRecord } from '../repository/record/review.record';
 import type { ReviewStatus } from './review-status';
-import type { RichTextDoc } from './rich-text';
 
 export interface SalaryPoint {
     reviewedAt: Date;

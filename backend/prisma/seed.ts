@@ -21,6 +21,7 @@ import { seedHolidays } from './seed-holidays';
 import { seedNotifications } from './seed-notifications';
 import { seedReviews } from './seed-reviews';
 import { seedSecurityLog } from './seed-security';
+import { seedTasks } from './seed-tasks';
 import { alignPendingResponsibles, seedPendingRequests, seedTimeOff, seedTimeOffComments } from './seed-time-off';
 
 const seedEnv = z.object({
@@ -234,8 +235,14 @@ const seedOrganisation = async (
     const holidays = await seedHolidays(prisma, organisationId);
     const notifications = await seedNotifications(prisma, organisationId);
     const security = await seedSecurityLog(prisma, organisationId);
+    const tasks = await seedTasks(
+        prisma,
+        organisationId,
+        admins,
+        people.map((employee) => idOf(userIdByEmail, employee.email)),
+    );
 
-    return `${security} security events, ${notifications} notifications, ${holidays} holidays, ${timeOff} time-off requests (pending: ${pending.created} added, ${pending.decided} decided; ${realigned} pending realigned to admins, ${comments} comments), ${activity} activity events, ${reviews} reviews, ${users.count} users, ${employees.count} employees, ${responsibles.count} responsibles, contacts for ${contacts}, dates of birth for ${birthDates}`;
+    return `${tasks} tasks, ${security} security events, ${notifications} notifications, ${holidays} holidays, ${timeOff} time-off requests (pending: ${pending.created} added, ${pending.decided} decided; ${realigned} pending realigned to admins, ${comments} comments), ${activity} activity events, ${reviews} reviews, ${users.count} users, ${employees.count} employees, ${responsibles.count} responsibles, contacts for ${contacts}, dates of birth for ${birthDates}`;
 };
 
 const seed = async (): Promise<void> => {

@@ -8,20 +8,35 @@ import { NotificationRepository } from '../repository/notification.repository';
 import type { NotificationRecord } from '../repository/record/notification.record';
 import type { NotificationSortField } from './notification-sort';
 import {
-    type NotificationSubjectType,
+    NotificationSubjectType,
     type NotificationType,
+    type TaskNoticeParams,
+    TaskNoticeParamsSchema,
     type TimeOffNoticeParams,
     TimeOffNoticeParamsSchema,
 } from './notification-type';
 
-export interface Notice {
+interface NoticeBase {
     organisationId: string;
     type: NotificationType;
     actorUserId: string | null;
     recipientUserIds: readonly string[];
-    subject: { type: NotificationSubjectType; id: string };
-    params: TimeOffNoticeParams;
 }
+
+export type Notice = NoticeBase &
+    (
+        | {
+              subject: { type: typeof NotificationSubjectType.TIME_OFF_REQUEST; id: string };
+              params: TimeOffNoticeParams;
+          }
+        | { subject: { type: typeof NotificationSubjectType.TASK; id: string }; params: TaskNoticeParams }
+    );
+
+/** DATA-22: what a notice's text needs depends on its subject; checked on write here and on read in the mapper. */
+const paramsOf = (notice: Notice): TimeOffNoticeParams | TaskNoticeParams =>
+    notice.subject.type === NotificationSubjectType.TASK
+        ? TaskNoticeParamsSchema.parse(notice.params)
+        : TimeOffNoticeParamsSchema.parse(notice.params);
 
 const DAY_MS = 86_400_000;
 const RETENTION_DAYS = 90;
@@ -41,7 +56,7 @@ export class NotificationService {
     async send(notices: readonly Notice[]): Promise<void> {
         await this.notificationRepository.createMany(
             notices.flatMap((notice) => {
-                const params = TimeOffNoticeParamsSchema.parse(notice.params);
+                const params = paramsOf(notice);
                 return [...new Set(notice.recipientUserIds)]
                     .filter((recipientUserId) => recipientUserId !== notice.actorUserId)
                     .map((recipientUserId) => ({

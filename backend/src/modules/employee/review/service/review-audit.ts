@@ -1,3 +1,4 @@
+import { isEmptyRichText, readRichText } from '../../../../common/dto/rich-text';
 import { toMoney } from '../../../../common/persistence/money';
 import {
     type AuditChange,
@@ -8,7 +9,6 @@ import {
     isSameJson,
 } from '../../../audit/service/audit-change';
 import type { ReviewRecord } from '../repository/record/review.record';
-import { isEmptyRichText, readRichText } from './rich-text';
 
 type FeedbackColumn = 'feedbackHr' | 'feedbackLead' | 'feedbackTeam' | 'feedbackClient';
 

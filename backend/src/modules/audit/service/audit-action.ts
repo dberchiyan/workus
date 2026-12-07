@@ -28,6 +28,10 @@ export const AuditAction = {
     POSITION_CREATED: 'position.created',
     POSITION_UPDATED: 'position.updated',
     POSITION_DELETED: 'position.deleted',
+    TASK_CREATED: 'task.created',
+    TASK_UPDATED: 'task.updated',
+    TASK_MOVED: 'task.moved',
+    TASK_DELETED: 'task.deleted',
     AUTH_SIGNED_IN: 'auth.signed_in',
     AUTH_SIGN_IN_FAILED: 'auth.sign_in_failed',
     AUTH_SIGN_IN_REFUSED: 'auth.sign_in_refused',
@@ -52,6 +56,7 @@ export const AuditTargetType = {
     ORGANISATION: 'organisation',
     DEPARTMENT: 'department',
     POSITION: 'position',
+    TASK: 'task',
 } as const;
 export type AuditTargetType = (typeof AuditTargetType)[keyof typeof AuditTargetType];
 export const AUDIT_TARGET_TYPES = Object.values(AuditTargetType) as [AuditTargetType, ...AuditTargetType[]];
@@ -64,8 +69,9 @@ type CompanyAction = Extract<
     | `user.${string}`
     | `department.${string}`
     | `position.${string}`
+    | `task.${string}`
 >;
-const COMPANY_PREFIXES = ['auth.', 'holiday.', 'organisation.', 'user.', 'department.', 'position.'] as const;
+const COMPANY_PREFIXES = ['auth.', 'holiday.', 'organisation.', 'user.', 'department.', 'position.', 'task.'] as const;
 const isCompanyAction = (action: AuditAction): action is CompanyAction =>
     COMPANY_PREFIXES.some((prefix) => action.startsWith(prefix));
 
@@ -74,3 +80,7 @@ export const RECORD_ACTIONS = AUDIT_ACTIONS.filter(
 ) as [Exclude<AuditAction, CompanyAction>, ...Exclude<AuditAction, CompanyAction>[]];
 export const isRecordAction = (action: AuditAction): action is (typeof RECORD_ACTIONS)[number] =>
     !isCompanyAction(action);
+
+export const TASK_ACTIONS = AUDIT_ACTIONS.filter((action): action is Extract<AuditAction, `task.${string}`> =>
+    action.startsWith('task.'),
+) as [Extract<AuditAction, `task.${string}`>, ...Extract<AuditAction, `task.${string}`>[]];

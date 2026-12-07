@@ -88,6 +88,12 @@ export type I18nTranslations = {
             "tooManyDepartments": string;
             "tooManyPositions": string;
         };
+        "task": {
+            "assigneeNotAvailable": string;
+            "linkedEmployeeNotFound": string;
+            "neighbourNotFound": string;
+            "neighboursOutOfOrder": string;
+        };
     };
     "validation": {
         "invalid": string;
@@ -225,6 +231,30 @@ export type I18nTranslations = {
             "nameTooLong": string;
             "titleRequired": string;
             "titleTooLong": string;
+        };
+        "taskTitle": {
+            "required": string;
+            "tooLong": string;
+        };
+        "assignees": {
+            "required": string;
+            "tooMany": string;
+        };
+        "description": {
+            "textTooLong": string;
+        };
+        "taskComment": {
+            "required": string;
+            "tooLong": string;
+        };
+        "dueDate": {
+            "invalid": string;
+        };
+        "taskColumn": {
+            "required": string;
+        };
+        "taskPriority": {
+            "required": string;
         };
     };
 };

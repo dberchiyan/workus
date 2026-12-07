@@ -1,0 +1,69 @@
+/// A task on the company's board: one fixed column, ordered inside it by a string rank the
+/// server computes between two neighbours (byte order, COLLATE "C"; unique per column, so two
+/// moves into the same gap cannot tie). `done_at` is set on entering Done and cleared on leaving.
+/// Its history lives in audit_events (target_type task).
+model Task {
+  id               String         @id(map: "pk_tasks") @default(dbgenerated("uuidv7()")) @db.Uuid
+  organisationId   String         @map("organisation_id") @db.Uuid
+  organisation     Organisation   @relation(fields: [organisationId], references: [id], onDelete: Restrict, map: "fk_tasks_organisation_id")
+  title            String         @db.VarChar(200)
+  description      Json?          @db.JsonB
+  priority         String         @db.VarChar(16)
+  boardColumn      String         @map("board_column") @db.VarChar(16)
+  rank             String         @db.VarChar(64)
+  dueAt            DateTime?      @map("due_at") @db.Date
+  doneAt           DateTime?      @map("done_at") @db.Timestamptz(3)
+  linkedEmployeeId String?        @map("linked_employee_id") @db.Uuid
+  linkedEmployee   Employee?      @relation(fields: [organisationId, linkedEmployeeId], references: [organisationId, id], onDelete: Restrict, map: "fk_tasks_linked_employee_id")
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String         @map("created_by") @db.Uuid
+  creator          User           @relation("TaskCreator", fields: [organisationId, createdBy], references: [organisationId, id], onDelete: Restrict, map: "fk_tasks_created_by")
+  updatedBy        String?        @map("updated_by") @db.Uuid
+  version          Int            @default(0)
+  assignees        TaskAssignee[]
+  comments         TaskComment[]
+
+  @@unique([organisationId, id], map: "uq_tasks_organisation_id_id")
+  @@unique([organisationId, boardColumn, rank], map: "uq_tasks_organisation_id_board_column_rank")
+  @@index([organisationId, linkedEmployeeId], map: "idx_tasks_organisation_id_linked_employee_id")
+  @@index([organisationId, createdBy], map: "idx_tasks_organisation_id_created_by")
+  @@index([dueAt], map: "idx_tasks_due_at")
+  @@map("tasks")
+}
+
+/// Who the task is given to (1–3 people). Meaningless without its task, so deleted with it.
+model TaskAssignee {
+  organisationId String       @map("organisation_id") @db.Uuid
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict, map: "fk_task_assignees_organisation_id")
+  taskId         String       @map("task_id") @db.Uuid
+  task           Task         @relation(fields: [organisationId, taskId], references: [organisationId, id], onDelete: Cascade, map: "fk_task_assignees_task_id")
+  userId         String       @map("user_id") @db.Uuid
+  user           User         @relation("TaskAssigneeUser", fields: [organisationId, userId], references: [organisationId, id], onDelete: Restrict, map: "fk_task_assignees_user_id")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdBy      String?      @map("created_by") @db.Uuid
+
+  @@id([taskId, userId], map: "pk_task_assignees")
+  @@index([organisationId, userId], map: "idx_task_assignees_organisation_id_user_id")
+  @@index([organisationId, taskId], map: "idx_task_assignees_organisation_id_task_id")
+  @@map("task_assignees")
+}
+
+/// Comments on a task; only the author edits or deletes one. Deleted with the task (not under a
+/// retention duty, not audited).
+model TaskComment {
+  id             String       @id(map: "pk_task_comments") @default(dbgenerated("uuidv7()")) @db.Uuid
+  organisationId String       @map("organisation_id") @db.Uuid
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict, map: "fk_task_comments_organisation_id")
+  taskId         String       @map("task_id") @db.Uuid
+  task           Task         @relation(fields: [organisationId, taskId], references: [organisationId, id], onDelete: Cascade, map: "fk_task_comments_task_id")
+  authorId       String       @map("author_id") @db.Uuid
+  author         User         @relation("TaskCommentAuthor", fields: [organisationId, authorId], references: [organisationId, id], onDelete: Restrict, map: "fk_task_comments_author_id")
+  body           String       @db.VarChar(1000)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  editedAt       DateTime?    @map("edited_at") @db.Timestamptz(3)
+
+  @@index([organisationId, taskId, createdAt], map: "idx_task_comments_organisation_id_task_id_created_at")
+  @@index([organisationId, authorId], map: "idx_task_comments_organisation_id_author_id")
+  @@map("task_comments")
+}

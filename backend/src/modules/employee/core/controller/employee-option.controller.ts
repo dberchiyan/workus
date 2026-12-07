@@ -12,10 +12,11 @@ import {
     PositionOptionsResponse,
     ResponsibleCandidateQuery,
     ResponsibleCandidatesResponse,
+    TaskAssigneeCandidatesResponse,
 } from './dto/employee-options.response';
 import { toPositionOptionsResponse, toResponsibleCandidatesResponse } from './mapper/employee.mapper';
 
-/** Choices for the "Add employee" form. */
+/** Choices for the "Add employee" form and the task form's assignee picker. */
 @ApiTags('Employees')
 @Controller('api/v1')
 export class EmployeeOptionController {
@@ -41,6 +42,23 @@ export class EmployeeOptionController {
     ): Promise<ResponsibleCandidatesResponse> {
         return toResponsibleCandidatesResponse(
             await this.employeeService.responsibleCandidates(principal.organisationId, query.search),
+        );
+    }
+
+    @Get('task-assignee-candidates')
+    @Authorize(can.manageTasks)
+    @ApiOperation({
+        summary: 'Search people a task can be given to: admins, owners and active employees (at most 20)',
+        operationId: 'listTaskAssigneeCandidates',
+    })
+    @ZodResponse({ status: HttpStatus.OK, type: TaskAssigneeCandidatesResponse })
+    @ApiErrors('VALIDATION_FAILED', 'UNAUTHORIZED', 'SESSION_EXPIRED', 'FORBIDDEN')
+    async taskAssigneeCandidates(
+        @CurrentPrincipal() principal: Principal,
+        @Query() query: ResponsibleCandidateQuery,
+    ): Promise<TaskAssigneeCandidatesResponse> {
+        return toResponsibleCandidatesResponse(
+            await this.employeeService.taskAssigneeCandidates(principal.organisationId, query.search),
         );
     }
 }

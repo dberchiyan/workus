@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
 
+import type { RichTextDoc } from '../../../../common/dto/rich-text';
 import type { Decimal } from '../../../../common/persistence/money';
 import type { PrismaService } from '../../../../common/persistence/prisma.service';
 import { Prisma } from '../../../../generated/prisma/client';
 import { ReviewKind } from '../service/review-kind';
 import { ReviewStatus } from '../service/review-status';
-import type { RichTextDoc } from '../service/rich-text';
 import {
     type DashboardReviewRecord,
     dashboardReviewSelect,

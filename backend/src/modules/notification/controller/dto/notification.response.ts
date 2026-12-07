@@ -1,9 +1,9 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
-import { MAX_PERSON_NAME_LENGTH, MAX_TYPE_LENGTH } from '../../../../common/dto/limits';
+import { MAX_LABEL_LENGTH, MAX_PERSON_NAME_LENGTH, MAX_TYPE_LENGTH } from '../../../../common/dto/limits';
 import { pageResponseSchema } from '../../../../common/dto/page.response';
-import { NOTIFICATION_TYPES } from '../../service/notification-type';
+import { NOTIFICATION_SUBJECT_TYPES, NOTIFICATION_TYPES } from '../../service/notification-type';
 
 export const NotificationSchema = z
     .object({
@@ -18,18 +18,21 @@ export const NotificationSchema = z
                 lastName: z.string().max(MAX_PERSON_NAME_LENGTH),
             })
             .nullable(),
-        subject: z.object({ type: z.enum(['time_off_request']), id: z.uuid() }),
-        request: z.object({
-            type: z.string().max(MAX_TYPE_LENGTH),
-            startsAt: z.iso.date(),
-            endsAt: z.iso.date(),
-            employee: z.object({
-                userId: z.uuid(),
-                firstName: z.string().max(MAX_PERSON_NAME_LENGTH),
-                lastName: z.string().max(MAX_PERSON_NAME_LENGTH),
-            }),
-            waitingDays: z.number().int().min(0).nullable(),
-        }),
+        subject: z.object({ type: z.enum(NOTIFICATION_SUBJECT_TYPES), id: z.uuid() }),
+        request: z
+            .object({
+                type: z.string().max(MAX_TYPE_LENGTH),
+                startsAt: z.iso.date(),
+                endsAt: z.iso.date(),
+                employee: z.object({
+                    userId: z.uuid(),
+                    firstName: z.string().max(MAX_PERSON_NAME_LENGTH),
+                    lastName: z.string().max(MAX_PERSON_NAME_LENGTH),
+                }),
+                waitingDays: z.number().int().min(0).nullable(),
+            })
+            .nullable(),
+        task: z.object({ title: z.string().max(MAX_LABEL_LENGTH), dueAt: z.iso.date().nullable() }).nullable(),
     })
     .meta({ id: 'Notification' });
 

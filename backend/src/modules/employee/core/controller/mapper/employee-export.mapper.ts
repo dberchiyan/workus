@@ -31,6 +31,10 @@ const describe = (value: AuditValue | null): string => {
             return String(value.number);
         case 'flag':
             return value.flag ? 'yes' : 'no';
+        case 'taskColumn':
+            return value.column;
+        case 'taskPriority':
+            return value.priority;
     }
 };
 

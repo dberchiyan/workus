@@ -432,6 +432,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/task-assignee-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search people a task can be given to: admins, owners and active employees (at most 20) */
+        get: operations["listTaskAssigneeCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/structure": {
         parameters: {
             query?: never;
@@ -1260,6 +1277,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The board: each column in order with at most 100 cards and its total (employees: their tasks only) */
+        get: operations["findTaskBoard"];
+        put?: never;
+        /** Create a task at the top of its column; its assignees are told */
+        post: operations["createTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/assigned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's open tasks, nearest due day first, undated last (at most 5) */
+        get: operations["listAssignedTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{taskId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One task with its description, the latest 50 comments and the latest 50 history entries */
+        get: operations["findTask"];
+        /** Edit every field of a task (optimistic lock on version) */
+        put: operations["updateTask"];
+        post?: never;
+        /** Delete a task with its comments (its history stays) */
+        delete: operations["deleteTask"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{taskId}/placement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Move a card into a column between two neighbours (null = that end); a repeat changes nothing */
+        put: operations["placeTask"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{taskId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Comment on a task (admins and its assignees) */
+        post: operations["addTaskComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{taskId}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit own comment on a task (its author only) */
+        put: operations["updateTaskComment"];
+        post?: never;
+        /** Delete own comment on a task (its author only) */
+        delete: operations["deleteTaskComment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/{employeeId}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A page of the tasks linked to an employee, newest first */
+        get: operations["listEmployeeTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/task-due-reminder-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run the due-tomorrow task reminders now (skipped while another run holds the lock) */
+        post: operations["runTaskDueReminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1287,7 +1444,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            type: "TIME_OFF_REQUESTED" | "TIME_OFF_APPROVED" | "TIME_OFF_REJECTED" | "TIME_OFF_CANCELED" | "TIME_OFF_WITHDRAWN" | "TIME_OFF_ASSIGNED" | "TIME_OFF_COMMENTED" | "TIME_OFF_REMINDER";
+            type: "TIME_OFF_REQUESTED" | "TIME_OFF_APPROVED" | "TIME_OFF_REJECTED" | "TIME_OFF_CANCELED" | "TIME_OFF_WITHDRAWN" | "TIME_OFF_ASSIGNED" | "TIME_OFF_COMMENTED" | "TIME_OFF_REMINDER" | "TASK_ASSIGNED" | "TASK_IN_REVIEW" | "TASK_DUE_TOMORROW";
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1300,7 +1457,7 @@ export interface components {
             } | null;
             subject: {
                 /** @enum {string} */
-                type: "time_off_request";
+                type: "time_off_request" | "task";
                 /** Format: uuid */
                 id: string;
             };
@@ -1317,7 +1474,12 @@ export interface components {
                     lastName: string;
                 };
                 waitingDays: number | null;
-            };
+            } | null;
+            task: {
+                title: string;
+                /** Format: date */
+                dueAt: string | null;
+            } | null;
         };
         NotificationPageResponse_Output: {
             content: components["schemas"]["Notification_Output"][];
@@ -1330,7 +1492,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            type: "TIME_OFF_REQUESTED" | "TIME_OFF_APPROVED" | "TIME_OFF_REJECTED" | "TIME_OFF_CANCELED" | "TIME_OFF_WITHDRAWN" | "TIME_OFF_ASSIGNED" | "TIME_OFF_COMMENTED" | "TIME_OFF_REMINDER";
+            type: "TIME_OFF_REQUESTED" | "TIME_OFF_APPROVED" | "TIME_OFF_REJECTED" | "TIME_OFF_CANCELED" | "TIME_OFF_WITHDRAWN" | "TIME_OFF_ASSIGNED" | "TIME_OFF_COMMENTED" | "TIME_OFF_REMINDER" | "TASK_ASSIGNED" | "TASK_IN_REVIEW" | "TASK_DUE_TOMORROW";
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1343,7 +1505,7 @@ export interface components {
             } | null;
             subject: {
                 /** @enum {string} */
-                type: "time_off_request";
+                type: "time_off_request" | "task";
                 /** Format: uuid */
                 id: string;
             };
@@ -1360,7 +1522,12 @@ export interface components {
                     lastName: string;
                 };
                 waitingDays: number | null;
-            };
+            } | null;
+            task: {
+                title: string;
+                /** Format: date */
+                dueAt: string | null;
+            } | null;
         };
         LoginRequest: {
             /** Format: email */
@@ -1563,14 +1730,14 @@ export interface components {
                 } | null;
                 target: {
                     /** @enum {string} */
-                    type: "employee" | "review" | "time_off_request" | "holiday" | "user" | "organisation" | "department" | "position";
+                    type: "employee" | "review" | "time_off_request" | "holiday" | "user" | "organisation" | "department" | "position" | "task";
                     /** Format: uuid */
                     id: string;
                     label: string;
                 };
                 changes: {
                     /** @enum {string} */
-                    field: "title" | "reviewedAt" | "heldAt" | "status" | "salary" | "responsibles" | "feedbackHr" | "feedbackTeamLead" | "feedbackTeam" | "feedbackClient" | "position" | "startsAt" | "firstName" | "lastName" | "email" | "mobile" | "personalEmail" | "linkedinUrl" | "telegram" | "address" | "bornAt" | "terminatedAt" | "terminationReason" | "terminationComment" | "timeOffType" | "periodStartsAt" | "periodEndsAt" | "days" | "note" | "decisionComment" | "name" | "isRecurring" | "role" | "plan";
+                    field: "title" | "reviewedAt" | "heldAt" | "status" | "salary" | "responsibles" | "feedbackHr" | "feedbackTeamLead" | "feedbackTeam" | "feedbackClient" | "position" | "startsAt" | "firstName" | "lastName" | "email" | "mobile" | "personalEmail" | "linkedinUrl" | "telegram" | "address" | "bornAt" | "terminatedAt" | "terminationReason" | "terminationComment" | "timeOffType" | "periodStartsAt" | "periodEndsAt" | "days" | "note" | "decisionComment" | "name" | "isRecurring" | "role" | "plan" | "priority" | "dueAt" | "column" | "assignees" | "linkedEmployee" | "description";
                     from: ({
                         /** @enum {string} */
                         kind: "text";
@@ -1623,6 +1790,14 @@ export interface components {
                         /** @enum {string} */
                         kind: "flag";
                         flag: boolean;
+                    } | {
+                        /** @enum {string} */
+                        kind: "taskColumn";
+                        column: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "taskPriority";
+                        priority: string;
                     }) | null;
                     to: ({
                         /** @enum {string} */
@@ -1676,6 +1851,14 @@ export interface components {
                         /** @enum {string} */
                         kind: "flag";
                         flag: boolean;
+                    } | {
+                        /** @enum {string} */
+                        kind: "taskColumn";
+                        column: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "taskPriority";
+                        priority: string;
                     }) | null;
                 }[];
             }[];
@@ -1707,6 +1890,18 @@ export interface components {
             }[];
         };
         ResponsibleCandidatesResponse_Output: {
+            content: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+                email: string;
+                /** @enum {string} */
+                role: "PLATFORM_ADMIN" | "OWNER" | "ADMIN" | "MANAGER" | "EMPLOYEE";
+                positionTitle: string | null;
+            }[];
+        };
+        TaskAssigneeCandidatesResponse_Output: {
             content: {
                 /** Format: uuid */
                 id: string;
@@ -2896,6 +3091,438 @@ export interface components {
                     employees: number;
                 }[];
             };
+        };
+        /** @enum {string} */
+        TaskColumn_Output: "BACKLOG" | "UP_NEXT" | "IN_PROGRESS" | "REVIEW" | "DONE";
+        TaskCard_Output: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            priority: components["schemas"]["TaskPriority_Output"];
+            /** Format: date */
+            dueAt: string | null;
+            isOverdue: boolean;
+            column: components["schemas"]["TaskColumn_Output"];
+            assignees: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+            }[];
+            linkedEmployee: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+            } | null;
+            commentCount: number;
+            version: number;
+        };
+        /** @enum {string} */
+        TaskPriority_Output: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+        TaskBoardResponse_Output: {
+            columns: {
+                column: components["schemas"]["TaskColumn_Output"];
+                totalElements: number;
+                tasks: components["schemas"]["TaskCard_Output"][];
+            }[];
+        };
+        AssignedTasksResponse_Output: {
+            content: components["schemas"]["TaskCard_Output"][];
+        };
+        /** @enum {string} */
+        TaskPriority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+        CreateTaskRequest__schema0: {
+            /** @enum {string} */
+            type: "paragraph";
+            content?: ({
+                /** @enum {string} */
+                type: "text";
+                text: string;
+                marks?: {
+                    /** @enum {string} */
+                    type: "bold" | "italic";
+                }[];
+            } | {
+                /** @enum {string} */
+                type: "hardBreak";
+            })[];
+        } | {
+            /** @enum {string} */
+            type: "bulletList";
+            content: {
+                /** @enum {string} */
+                type: "listItem";
+                content: components["schemas"]["CreateTaskRequest__schema0"][];
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "orderedList";
+            attrs?: {
+                start?: number;
+                type?: string | null;
+            };
+            content: {
+                /** @enum {string} */
+                type: "listItem";
+                content: components["schemas"]["CreateTaskRequest__schema0"][];
+            }[];
+        };
+        /** @enum {string} */
+        TaskColumn: "BACKLOG" | "UP_NEXT" | "IN_PROGRESS" | "REVIEW" | "DONE";
+        CreateTaskRequest: {
+            title: string;
+            priority: components["schemas"]["TaskPriority"];
+            description?: {
+                /** @enum {string} */
+                type: "doc";
+                content: components["schemas"]["CreateTaskRequest__schema0"][];
+            } | null;
+            /** Format: date */
+            dueAt?: string | null;
+            assigneeIds: string[];
+            /** Format: uuid */
+            linkedEmployeeId?: string | null;
+            column: components["schemas"]["TaskColumn"];
+        };
+        TaskResponse_Output__schema0_Output: {
+            /** @enum {string} */
+            type: "paragraph";
+            content?: ({
+                /** @enum {string} */
+                type: "text";
+                text: string;
+                marks?: {
+                    /** @enum {string} */
+                    type: "bold" | "italic";
+                }[];
+            } | {
+                /** @enum {string} */
+                type: "hardBreak";
+            })[];
+        } | {
+            /** @enum {string} */
+            type: "bulletList";
+            content: {
+                /** @enum {string} */
+                type: "listItem";
+                content: components["schemas"]["TaskResponse_Output__schema0_Output"][];
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "orderedList";
+            attrs?: {
+                start?: number;
+                type?: string | null;
+            };
+            content: {
+                /** @enum {string} */
+                type: "listItem";
+                content: components["schemas"]["TaskResponse_Output__schema0_Output"][];
+            }[];
+        };
+        TaskComment_Output: {
+            /** Format: uuid */
+            id: string;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            editedAt: string | null;
+            author: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+            };
+        };
+        TaskResponse_Output: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            priority: components["schemas"]["TaskPriority_Output"];
+            /** Format: date */
+            dueAt: string | null;
+            isOverdue: boolean;
+            column: components["schemas"]["TaskColumn_Output"];
+            assignees: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+            }[];
+            linkedEmployee: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+            } | null;
+            commentCount: number;
+            version: number;
+            description: {
+                /** @enum {string} */
+                type: "doc";
+                content: components["schemas"]["TaskResponse_Output__schema0_Output"][];
+            } | null;
+            /** Format: date-time */
+            createdAt: string;
+            creator: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+            };
+            comments: components["schemas"]["TaskComment_Output"][];
+            history: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                action: "task.created" | "task.updated" | "task.moved" | "task.deleted";
+                /** Format: date-time */
+                occurredAt: string;
+                actor: {
+                    /** Format: uuid */
+                    id: string;
+                    firstName: string;
+                    lastName: string;
+                } | null;
+                changes: {
+                    /** @enum {string} */
+                    field: "title" | "reviewedAt" | "heldAt" | "status" | "salary" | "responsibles" | "feedbackHr" | "feedbackTeamLead" | "feedbackTeam" | "feedbackClient" | "position" | "startsAt" | "firstName" | "lastName" | "email" | "mobile" | "personalEmail" | "linkedinUrl" | "telegram" | "address" | "bornAt" | "terminatedAt" | "terminationReason" | "terminationComment" | "timeOffType" | "periodStartsAt" | "periodEndsAt" | "days" | "note" | "decisionComment" | "name" | "isRecurring" | "role" | "plan" | "priority" | "dueAt" | "column" | "assignees" | "linkedEmployee" | "description";
+                    from: ({
+                        /** @enum {string} */
+                        kind: "text";
+                        text: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "date";
+                        /** Format: date */
+                        at: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "money";
+                        money: components["schemas"]["Money_Output"];
+                    } | {
+                        /** @enum {string} */
+                        kind: "reviewStatus";
+                        status: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "people";
+                        people: {
+                            /** Format: uuid */
+                            id: string;
+                            firstName: string;
+                            lastName: string;
+                        }[];
+                    } | {
+                        /** @enum {string} */
+                        kind: "feedback";
+                    } | {
+                        /** @enum {string} */
+                        kind: "terminationReason";
+                        reason: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "redacted";
+                    } | {
+                        /** @enum {string} */
+                        kind: "timeOffType";
+                        type: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "timeOffStatus";
+                        status: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "number";
+                        number: number;
+                    } | {
+                        /** @enum {string} */
+                        kind: "flag";
+                        flag: boolean;
+                    } | {
+                        /** @enum {string} */
+                        kind: "taskColumn";
+                        column: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "taskPriority";
+                        priority: string;
+                    }) | null;
+                    to: ({
+                        /** @enum {string} */
+                        kind: "text";
+                        text: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "date";
+                        /** Format: date */
+                        at: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "money";
+                        money: components["schemas"]["Money_Output"];
+                    } | {
+                        /** @enum {string} */
+                        kind: "reviewStatus";
+                        status: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "people";
+                        people: {
+                            /** Format: uuid */
+                            id: string;
+                            firstName: string;
+                            lastName: string;
+                        }[];
+                    } | {
+                        /** @enum {string} */
+                        kind: "feedback";
+                    } | {
+                        /** @enum {string} */
+                        kind: "terminationReason";
+                        reason: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "redacted";
+                    } | {
+                        /** @enum {string} */
+                        kind: "timeOffType";
+                        type: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "timeOffStatus";
+                        status: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "number";
+                        number: number;
+                    } | {
+                        /** @enum {string} */
+                        kind: "flag";
+                        flag: boolean;
+                    } | {
+                        /** @enum {string} */
+                        kind: "taskColumn";
+                        column: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "taskPriority";
+                        priority: string;
+                    }) | null;
+                }[];
+            }[];
+            historyCount: number;
+        };
+        UpdateTaskRequest__schema0: {
+            /** @enum {string} */
+            type: "paragraph";
+            content?: ({
+                /** @enum {string} */
+                type: "text";
+                text: string;
+                marks?: {
+                    /** @enum {string} */
+                    type: "bold" | "italic";
+                }[];
+            } | {
+                /** @enum {string} */
+                type: "hardBreak";
+            })[];
+        } | {
+            /** @enum {string} */
+            type: "bulletList";
+            content: {
+                /** @enum {string} */
+                type: "listItem";
+                content: components["schemas"]["UpdateTaskRequest__schema0"][];
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "orderedList";
+            attrs?: {
+                start?: number;
+                type?: string | null;
+            };
+            content: {
+                /** @enum {string} */
+                type: "listItem";
+                content: components["schemas"]["UpdateTaskRequest__schema0"][];
+            }[];
+        };
+        UpdateTaskRequest: {
+            title: string;
+            priority: components["schemas"]["TaskPriority"];
+            description?: {
+                /** @enum {string} */
+                type: "doc";
+                content: components["schemas"]["UpdateTaskRequest__schema0"][];
+            } | null;
+            /** Format: date */
+            dueAt?: string | null;
+            assigneeIds: string[];
+            /** Format: uuid */
+            linkedEmployeeId?: string | null;
+            version: number;
+        };
+        PlaceTaskRequest: {
+            column: components["schemas"]["TaskColumn"];
+            /** Format: uuid */
+            afterTaskId: string | null;
+            /** Format: uuid */
+            beforeTaskId: string | null;
+            version: number;
+        };
+        TaskCardResponse_Output: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            priority: components["schemas"]["TaskPriority_Output"];
+            /** Format: date */
+            dueAt: string | null;
+            isOverdue: boolean;
+            column: components["schemas"]["TaskColumn_Output"];
+            assignees: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+            }[];
+            linkedEmployee: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+            } | null;
+            commentCount: number;
+            version: number;
+        };
+        TaskCommentRequest: {
+            body: string;
+        };
+        TaskCommentResponse_Output: {
+            /** Format: uuid */
+            id: string;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            editedAt: string | null;
+            author: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+            };
+        };
+        TaskCardPageResponse_Output: {
+            content: components["schemas"]["TaskCard_Output"][];
+            totalElements: number;
+        };
+        JobRunResponse_Output: {
+            isSkipped: boolean;
+            count: number;
         };
         /** @enum {string} */
         EmployeeStatus: "ACTIVE" | "TERMINATED";
@@ -4186,6 +4813,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResponsibleCandidatesResponse_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listTaskAssigneeCandidates: {
+        parameters: {
+            query?: {
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskAssigneeCandidatesResponse_Output"];
                 };
             };
             /** @description VALIDATION_FAILED */
@@ -7695,6 +8370,696 @@ export interface operations {
                 };
             };
             /** @description FORBIDDEN | PLAN_UPGRADE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    findTaskBoard: {
+        parameters: {
+            query?: {
+                mine?: "true" | "false";
+                assigneeId?: string;
+                linkedEmployeeId?: string;
+                priority?: components["schemas"]["TaskPriority"];
+                isOverdue?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskBoardResponse_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createTask: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUID per logical operation, reused on retry */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaskRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskResponse_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED | INVALID_PARAMETER */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED | CONCURRENT_MODIFICATION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description BUSINESS_RULE_VIOLATION */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listAssignedTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignedTasksResponse_Output"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    findTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskResponse_Output"];
+                };
+            };
+            /** @description INVALID_PARAMETER */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RESOURCE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaskRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskResponse_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED | INVALID_PARAMETER */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RESOURCE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description CONCURRENT_MODIFICATION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description BUSINESS_RULE_VIOLATION */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deleteTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description INVALID_PARAMETER */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RESOURCE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    placeTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceTaskRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskCardResponse_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED | INVALID_PARAMETER */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RESOURCE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description CONCURRENT_MODIFICATION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description BUSINESS_RULE_VIOLATION */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    addTaskComment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUID per logical operation, reused on retry */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskCommentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskCommentResponse_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED | INVALID_PARAMETER */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RESOURCE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateTaskComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskCommentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskCommentResponse_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED | INVALID_PARAMETER */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RESOURCE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deleteTaskComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description INVALID_PARAMETER */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RESOURCE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listEmployeeTasks: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                /** @description One of: createdAt,asc|desc */
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskCardPageResponse_Output"];
+                };
+            };
+            /** @description INVALID_PARAMETER */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RESOURCE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    runTaskDueReminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRunResponse_Output"];
+                };
+            };
+            /** @description UNAUTHORIZED | SESSION_EXPIRED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
             403: {
                 headers: {
                     [name: string]: unknown;

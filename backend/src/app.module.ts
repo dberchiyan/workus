@@ -32,6 +32,7 @@ import { InsightsModule } from './modules/insights/insights.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { OrganisationModule } from './modules/organisation/organisation.module';
 import { PlatformModule } from './modules/platform/platform.module';
+import { TaskModule } from './modules/task/task.module';
 import { TimeOffModule } from './modules/time-off/time-off.module';
 import { UserModule } from './modules/user/user.module';
 
@@ -60,6 +61,7 @@ import { UserModule } from './modules/user/user.module';
         TimeOffModule,
         DashboardModule,
         InsightsModule,
+        TaskModule,
     ],
     providers: [
         { provide: APP_GUARD, useClass: SessionGuard },

@@ -142,6 +142,17 @@ export class AuditService {
         );
     }
 
+    /** The latest `take` events of one target (e.g. a task's history), newest first, with the total. */
+    async findLatestByTarget(
+        organisationId: string,
+        targetType: AuditTargetType,
+        targetId: string,
+        take: number,
+    ): Promise<AuditEventPage> {
+        const page = await this.auditEventRepository.findLatestByTarget(organisationId, targetType, targetId, take);
+        return { content: page.content.flatMap((record) => this.toEvent(record)), totalElements: page.totalElements };
+    }
+
     /** History of several targets (e.g. a page of requests), oldest first. */
     async findByTargets(organisationId: string, targetIds: string[]): Promise<AuditEvent[]> {
         if (targetIds.length === 0) {
