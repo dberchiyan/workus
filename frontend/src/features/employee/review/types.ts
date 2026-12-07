@@ -9,6 +9,6 @@ export type ReviewCandidate = Schemas['ResponsibleCandidatesResponse_Output']['c
 export type ReviewCandidateOption = ReviewCandidate & { subtitle: string };
 export type UpdateReviewRequest = Schemas['UpdateReviewRequest'];
 
-export type RichTextDoc = NonNullable<Review['feedback']['hr']>;
+export type { RichTextDoc } from '@/shared/lib/rich-text';
 export const FEEDBACK_SOURCES = ['hr', 'teamLead', 'team', 'client'] as const;
 export type FeedbackSource = (typeof FEEDBACK_SOURCES)[number];

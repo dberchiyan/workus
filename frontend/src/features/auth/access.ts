@@ -12,6 +12,7 @@ export const ACCESS = {
     'section.employees': ADMINS,
     'section.requests': ADMINS,
     'section.calendar': EVERYONE,
+    'section.tasks': EVERYONE,
     'section.insights': ADMINS,
     'section.settings': [...EVERYONE, ...PLATFORM],
     'section.companies': PLATFORM,
@@ -32,6 +33,7 @@ export const ACCESS = {
     'account.changePassword': [...EVERYONE, ...PLATFORM],
     'account.endSessions': [...EVERYONE, ...PLATFORM],
     'employee.resetPassword': ADMINS,
+    'task.manage': ADMINS,
 } as const satisfies Record<string, readonly UserRole[]>;
 
 export type AccessPart = keyof typeof ACCESS;

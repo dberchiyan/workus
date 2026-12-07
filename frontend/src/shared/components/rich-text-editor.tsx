@@ -11,10 +11,8 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/lib/cn';
-
-import { FEEDBACK_MAX_TEXT, isRichTextDoc, richTextLength } from '../rich-text';
-import type { RichTextDoc } from '../types';
-import { richTextExtensions } from './rich-text-extensions';
+import { isRichTextDoc, RICH_TEXT_MAX_LENGTH, type RichTextDoc, richTextLength } from '@/shared/lib/rich-text';
+import { richTextExtensions } from '@/shared/lib/rich-text-extensions';
 
 export interface RichTextEditorProps {
     label: string;
@@ -26,7 +24,7 @@ export interface RichTextEditorProps {
 
 /** TipTap editor with a small toolbar; the value is the document JSON, never HTML. */
 export function RichTextEditor({ label, value, onChange, placeholder, error }: RichTextEditorProps): ReactElement {
-    const { t, i18n } = useTranslation('review');
+    const { t, i18n } = useTranslation('common');
     const helperId = useId();
     const editor = useEditor({
         extensions: richTextExtensions(placeholder),
@@ -130,7 +128,7 @@ export function RichTextEditor({ label, value, onChange, placeholder, error }: R
                 {error ??
                     t('editor.count', {
                         count: state.length,
-                        max: new Intl.NumberFormat(i18n.language).format(FEEDBACK_MAX_TEXT),
+                        max: new Intl.NumberFormat(i18n.language).format(RICH_TEXT_MAX_LENGTH),
                     })}
             </Typography>
         </div>

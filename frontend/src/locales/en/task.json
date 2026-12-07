@@ -1,0 +1,158 @@
+{
+    "page": {
+        "title": "Tasks",
+        "subtitle": "Plan and track the company’s work — drag a card to move it",
+        "subtitleEmployee": "Tasks given to you or about you — move yours as you work on them",
+        "newTask": "New task",
+        "loading": "Loading the board",
+        "error": "Couldn’t load the board",
+        "retry": "Retry"
+    },
+    "columns": {
+        "BACKLOG": "Backlog",
+        "UP_NEXT": "Up next",
+        "IN_PROGRESS": "In progress",
+        "REVIEW": "Review",
+        "DONE": "Done"
+    },
+    "priority": {
+        "LOW": "Low",
+        "MEDIUM": "Medium",
+        "HIGH": "High",
+        "URGENT": "Urgent"
+    },
+    "column": {
+        "count_one": "{{formatted}} task",
+        "count_other": "{{formatted}} tasks",
+        "empty": "No tasks here",
+        "more": "Showing {{shown}} of {{total}}",
+        "doneWindow": "Tasks done in the last 30 days"
+    },
+    "card": {
+        "due": "Due {{date}}",
+        "overdue": "Overdue",
+        "linked": "About {{name}}",
+        "assignedTo": "Assigned to",
+        "comments_one": "{{count}} comment",
+        "comments_other": "{{count}} comments",
+        "move": "Move “{{title}}”"
+    },
+    "quickAdd": {
+        "label": "Add a task to {{column}}",
+        "placeholder": "Add a task…"
+    },
+    "filters": {
+        "label": "Filters",
+        "mine": "Mine",
+        "assignee": "Assignee",
+        "linked": "Employee",
+        "priority": "Priority",
+        "anyPriority": "Any priority",
+        "overdue": "Overdue",
+        "clear": "Clear filters",
+        "noOptions": "Nobody found",
+        "loading": "Searching…"
+    },
+    "dnd": {
+        "instructions": "To move a task, press Space or Enter. Use the arrow keys to move it within a column or to another column. Press Space or Enter again to drop it, or Escape to cancel.",
+        "pickedUp": "Picked up task {{title}}.",
+        "over": "Task {{title}} is in {{column}}, position {{position}} of {{count}}.",
+        "outside": "Task {{title}} is not over a column.",
+        "dropped": "Task {{title}} was dropped in {{column}}, position {{position}} of {{count}}.",
+        "cancelled": "Moving task {{title}} was cancelled."
+    },
+    "form": {
+        "title": "Title",
+        "column": "Column",
+        "priority": "Priority",
+        "dueAt": "Due date",
+        "assignees": "Assignees",
+        "linkedEmployee": "About employee",
+        "description": "Description",
+        "descriptionPlaceholder": "What needs to be done…"
+    },
+    "role": {
+        "OWNER": "Owner",
+        "ADMIN": "Administrator",
+        "MANAGER": "Manager",
+        "EMPLOYEE": "Employee",
+        "PLATFORM_ADMIN": "Platform admin"
+    },
+    "create": {
+        "title": "New task",
+        "cancel": "Cancel",
+        "submit": "Create task"
+    },
+    "dialog": {
+        "loading": "Loading the task",
+        "error": "Couldn’t load this task — try again",
+        "notFound": "Task not found",
+        "notFoundText": "This task does not exist any more — it may have been deleted.",
+        "notSharedText": "This task may have been deleted, or it is not shared with you.",
+        "close": "Close",
+        "column": "Column",
+        "save": "Save",
+        "saved": "Saved",
+        "delete": "Delete task",
+        "creator": "Created by",
+        "noDueDate": "No due date",
+        "noLinkedEmployee": "Nobody",
+        "noDescription": "No description",
+        "activity": "Comments and history",
+        "commentsTab": "Comments ({{count}})",
+        "historyTab": "History"
+    },
+    "delete": {
+        "title": "Delete “{{title}}”?",
+        "text_zero": "The task is deleted for everyone. Its history stays.",
+        "text_one": "The task and its comment are deleted for everyone. Its history stays.",
+        "text_other": "The task and its {{count}} comments are deleted for everyone. Its history stays.",
+        "cancel": "Cancel",
+        "confirm": "Delete task"
+    },
+    "history": {
+        "system": "Workus",
+        "created": "{{actor}} created the task",
+        "deleted": "{{actor}} deleted the task",
+        "movedTo": "{{actor}} moved it to {{column}}",
+        "reordered": "{{actor}} changed its place in the column",
+        "updatedFields": "{{actor}} changed {{fields}}",
+        "more": "The latest {{shown}} of {{total}} entries",
+        "fields": {
+            "title": "the title",
+            "priority": "the priority",
+            "dueAt": "the due date",
+            "assignees": "the assignees",
+            "linkedEmployee": "the employee",
+            "description": "the description"
+        }
+    },
+    "comments": {
+        "label": "Comment",
+        "send": "Send",
+        "empty": "No comments yet",
+        "more": "The latest {{shown}} of {{total}} comments",
+        "edited": "edited",
+        "edit": "Edit comment",
+        "delete": "Delete comment",
+        "editLabel": "Edit comment",
+        "cancel": "Cancel",
+        "save": "Save",
+        "deleteTitle": "Delete this comment?",
+        "deleteText": "It is removed for everyone and can’t be brought back.",
+        "keep": "Keep",
+        "deleteConfirm": "Delete comment"
+    },
+    "myTasks": {
+        "title": "My tasks",
+        "all": "Open the board",
+        "loading": "Loading your tasks",
+        "error": "Couldn’t load your tasks",
+        "empty": "No open tasks — nothing waits for you"
+    },
+    "employeeTab": {
+        "loading": "Loading tasks",
+        "error": "Couldn’t load the tasks",
+        "empty": "No tasks are about this employee"
+    }
+}

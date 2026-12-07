@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
-import { FEEDBACK_MAX_TEXT, isRichTextDoc, richTextLength } from './rich-text';
-import type { RichTextDoc } from './types';
+import { isRichTextDoc, RICH_TEXT_MAX_LENGTH, type RichTextDoc, richTextLength } from '@/shared/lib/rich-text';
 
 export const REVIEW_LIMITS = { title: 150, feedback: 2000, responsibles: 10 } as const;
 
@@ -26,7 +25,7 @@ const SALARY_PATTERN = /^\d{1,13}(\.\d{1,2})?$/;
 
 const feedback = z
     .custom<RichTextDoc | null>((value) => value === null || isRichTextDoc(value))
-    .refine((value) => value === null || richTextLength(value) <= FEEDBACK_MAX_TEXT, MESSAGES.feedbackTooLong);
+    .refine((value) => value === null || richTextLength(value) <= RICH_TEXT_MAX_LENGTH, MESSAGES.feedbackTooLong);
 
 export const REVIEW_STATUSES = ['COMPLETED', 'SCHEDULED', 'CANCELED'] as const;
 

@@ -1,7 +1,11 @@
-import type { RichTextDoc } from './types';
+import type { Schemas } from '@/shared/types';
 
-export const FEEDBACK_MAX_TEXT = 2000;
+export type RichTextDoc = NonNullable<Schemas['Review_Output']['feedback']['hr']>;
 
+/** The server's limit for one rich-text document (review feedback, a task description): characters of text. */
+export const RICH_TEXT_MAX_LENGTH = 2000;
+
+/** Characters of text in a document (what the limit counts). */
 export const richTextLength = (node: unknown): number => {
     if (typeof node !== 'object' || node === null) {
         return 0;

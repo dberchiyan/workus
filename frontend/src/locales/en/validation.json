@@ -131,5 +131,23 @@
         "nameTooLong": "Name must be at most {{max}} characters",
         "titleRequired": "Enter a title",
         "titleTooLong": "Title must be at most {{max}} characters"
+    },
+    "taskTitle": {
+        "required": "Enter a title",
+        "tooLong": "Title must be at most {{max}} characters"
+    },
+    "assignees": {
+        "required": "Choose at least one person",
+        "tooMany": "Choose at most {{max}} people"
+    },
+    "description": {
+        "textTooLong": "Description must be at most 2000 characters"
+    },
+    "taskComment": {
+        "required": "Write a comment",
+        "tooLong": "Comment must be at most {{max}} characters"
+    },
+    "dueDate": {
+        "invalid": "Enter a valid due date"
     }
 }

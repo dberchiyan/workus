@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { isReviewStatus, ReviewStatusChip } from '@/features/employee/review';
+import { isTaskColumn, isTaskPriority, TaskPriorityChip } from '@/features/task';
 import { isTimeOffStatus, isTimeOffType, TimeOffStatusChip, TimeOffTypeChip } from '@/features/time-off';
 import { InitialsAvatar } from '@/shared/components/initials-avatar';
 import { formatMoney } from '@/shared/lib/money';
@@ -40,7 +41,7 @@ export function PeopleList({ people }: { people: Person[] }): ReactElement {
 
 /** One logged value, formatted by its kind. */
 export function ActivityValueView({ value }: { value: ActivityValue }): ReactElement | null {
-    const { t, i18n } = useTranslation('employee');
+    const { t, i18n } = useTranslation(['employee', 'task']);
     switch (value.kind) {
         case 'text':
             return (
@@ -102,6 +103,20 @@ export function ActivityValueView({ value }: { value: ActivityValue }): ReactEle
             return (
                 <Typography variant="body2" component="span">
                     {value.flag ? t('profile.activity.flag.yes') : t('profile.activity.flag.no')}
+                </Typography>
+            );
+        case 'taskColumn':
+            return (
+                <Typography variant="body2" component="span">
+                    {isTaskColumn(value.column) ? t(`task:columns.${value.column}`) : value.column}
+                </Typography>
+            );
+        case 'taskPriority':
+            return isTaskPriority(value.priority) ? (
+                <TaskPriorityChip priority={value.priority} />
+            ) : (
+                <Typography variant="body2" component="span">
+                    {value.priority}
                 </Typography>
             );
         case 'feedback':

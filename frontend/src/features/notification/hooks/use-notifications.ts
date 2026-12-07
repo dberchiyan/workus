@@ -55,33 +55,7 @@ const withRead = (
         })),
     };
 
-export const useMarkRead = (): UseMutationResult<
-    {
-        id: string;
-        type:
-            | 'TIME_OFF_REQUESTED'
-            | 'TIME_OFF_APPROVED'
-            | 'TIME_OFF_REJECTED'
-            | 'TIME_OFF_CANCELED'
-            | 'TIME_OFF_WITHDRAWN'
-            | 'TIME_OFF_ASSIGNED'
-            | 'TIME_OFF_COMMENTED'
-            | 'TIME_OFF_REMINDER';
-        createdAt: string;
-        readAt: string | null;
-        actor: { id: string; firstName: string; lastName: string } | null;
-        subject: { type: 'time_off_request'; id: string };
-        request: {
-            type: string;
-            startsAt: string;
-            endsAt: string;
-            employee: { userId: string; firstName: string; lastName: string };
-            waitingDays: number | null;
-        };
-    },
-    ApiError,
-    string
-> => {
+export const useMarkRead = (): UseMutationResult<AppNotification, ApiError, string> => {
     const queryClient = useQueryClient();
     return useMutation<AppNotification, ApiError, string>({
         mutationFn: notificationsApi.markRead,

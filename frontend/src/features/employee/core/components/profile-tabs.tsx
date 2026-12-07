@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useUpgrade } from '@/features/auth';
 import { ReviewTab } from '@/features/employee/review';
+import { EmployeeTasksTab } from '@/features/task';
 import { UpgradePrompt } from '@/shared/components/upgrade-prompt';
 
 import { PROFILE_TABS, type ProfileTab, useProfileTab } from '../hooks/use-profile-tab';
@@ -22,7 +23,7 @@ export interface ProfileTabsProps {
     mock: EmployeeProfileMock;
 }
 
-/** Info, Files, Review, Activity, Security — the open tab is kept in the URL. */
+/** Info, Files, Review, Tasks, Activity, Security — the open tab is kept in the URL. */
 export function ProfileTabs({ employee, mock }: ProfileTabsProps): ReactElement {
     const { t } = useTranslation('employee');
     const { tab, setTab } = useProfileTab();
@@ -32,6 +33,7 @@ export function ProfileTabs({ employee, mock }: ProfileTabsProps): ReactElement 
         info: t('profile.tabs.info'),
         files: t('profile.tabs.files', { count: mock.fileCount }),
         review: t('profile.tabs.review'),
+        tasks: t('profile.tabs.tasks'),
         activity: t('profile.tabs.activity'),
         security: t('profile.tabs.security'),
     };
@@ -79,6 +81,7 @@ export function ProfileTabs({ employee, mock }: ProfileTabsProps): ReactElement 
                     ) : (
                         <ReviewTab employeeId={employee.id} />
                     ))}
+                {tab === 'tasks' && <EmployeeTasksTab employeeId={employee.id} />}
                 {tab === 'activity' && <ProfileActivityTab employeeId={employee.id} />}
                 {tab === 'security' && <ProfileSecurityTab employeeId={employee.id} />}
             </div>

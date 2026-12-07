@@ -12,7 +12,7 @@
         "error": "Couldn’t load notifications",
         "retry": "Retry",
         "empty": "You’re all caught up",
-        "emptyHint": "New requests, decisions and comments will show up here",
+        "emptyHint": "New requests, decisions, comments and tasks will show up here",
         "loadMore": "Show more",
         "loadingMore": "Loading…",
         "unread": "Unread",
@@ -28,7 +28,10 @@
         "TIME_OFF_COMMENTED": "{{actor}} commented on {{employee}}’s {{type}} request",
         "TIME_OFF_COMMENTED_own": "{{actor}} commented on your {{type}} request",
         "TIME_OFF_REMINDER_one": "{{employee}}’s {{type}} request has waited {{count}} day for your decision",
-        "TIME_OFF_REMINDER_other": "{{employee}}’s {{type}} request has waited {{count}} days for your decision"
+        "TIME_OFF_REMINDER_other": "{{employee}}’s {{type}} request has waited {{count}} days for your decision",
+        "TASK_ASSIGNED": "{{actor}} gave you the task “{{title}}”",
+        "TASK_IN_REVIEW": "{{actor}} moved “{{title}}” to Review — it waits for your review",
+        "TASK_DUE_TOMORROW": "“{{title}}” is due tomorrow"
     },
     "type": {
         "VACATION": { "plain": "vacation", "withArticle": "vacation" },
@@ -36,5 +39,7 @@
         "DAY_OFF": { "plain": "day off", "withArticle": "a day off" },
         "OTHER": { "plain": "time-off", "withArticle": "time off" }
     },
-    "someone": "Someone"
+    "someone": "Someone",
+    "taskDue": "Due {{date}}",
+    "taskNoDue": "No due date"
 }

@@ -5,8 +5,9 @@ import type { ReactElement } from 'react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { RichTextView } from '@/shared/components/rich-text-view';
+
 import { FEEDBACK_SOURCES, type FeedbackSource, type Review } from '../types';
-import { RichTextView } from './rich-text-view';
 
 /** Feedback by source, one at a time; opens on the first source that has any. */
 export function ViewFeedbackTabs({ review }: { review: Review }): ReactElement {

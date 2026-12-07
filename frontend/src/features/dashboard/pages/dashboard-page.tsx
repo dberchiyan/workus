@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAccess, useCurrentUser } from '@/features/auth';
+import { MyTasks } from '@/features/task';
 import { MyTimeOff } from '@/features/time-off';
 import { useDocumentTitle } from '@/shared/hooks/use-document-title';
 import { usePageHeadingFocus } from '@/shared/hooks/use-page-heading-focus';
@@ -13,7 +14,7 @@ import { AdminOverview } from '../components/admin-overview';
 /**
  * Admins: what needs attention (requests, absences, reviews, people starting / leaving), then
  * today's events and events by month (requests made, reviews, birthdays).
- * Employees and managers: their time off (balances and requests).
+ * Employees and managers: their time off (balances and requests). Everyone: their open tasks.
  */
 export function DashboardPage(): ReactElement | null {
     const { t } = useTranslation('dashboard');
@@ -37,6 +38,7 @@ export function DashboardPage(): ReactElement | null {
                     <AdminEvents />
                 </>
             )}
+            <MyTasks />
             {can('dashboard.ownTimeOff') && <MyTimeOff />}
         </div>
     );

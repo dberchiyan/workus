@@ -6,6 +6,7 @@ export const PATHS = {
     employeeProfile: '/employees/:employeeId',
     requests: '/requests',
     calendar: '/calendar',
+    tasks: '/tasks',
     insights: '/insights',
     settings: '/settings',
     settingsSection: '/settings/:section',
@@ -15,6 +16,9 @@ export const PATHS = {
 
 /** `/requests?request=<id>` — the Requests page with one request open. */
 export const requestPath = (requestId: string): string => `${PATHS.requests}?request=${encodeURIComponent(requestId)}`;
+
+/** `/tasks?task=<id>` — the board with one task open. */
+export const taskPath = (taskId: string): string => `${PATHS.tasks}?task=${encodeURIComponent(taskId)}`;
 
 /** `/employees/:employeeId` for one employee. */
 export const employeeProfilePath = (employeeId: string): string =>

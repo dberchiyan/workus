@@ -1,5 +1,6 @@
 import BusinessOutlined from '@mui/icons-material/BusinessOutlined';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
+import ChecklistOutlined from '@mui/icons-material/ChecklistOutlined';
 import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
 import InboxOutlined from '@mui/icons-material/InboxOutlined';
 import InsightsOutlined from '@mui/icons-material/InsightsOutlined';
@@ -14,6 +15,7 @@ import { EmployeesPage } from '@/features/employee/core';
 import { InsightsPage } from '@/features/insights';
 import { CompaniesPage } from '@/features/platform';
 import { SettingsPage } from '@/features/settings';
+import { TaskBoardPage } from '@/features/task';
 import { CalendarPage, RequestsPage } from '@/features/time-off';
 import { PATHS } from '@/shared/lib/paths';
 
@@ -22,6 +24,7 @@ export const NavSection = {
     EMPLOYEES: 'employees',
     REQUESTS: 'requests',
     CALENDAR: 'calendar',
+    TASKS: 'tasks',
     INSIGHTS: 'insights',
     COMPANIES: 'companies',
     SETTINGS: 'settings',
@@ -77,6 +80,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
         access: 'section.calendar',
         placement: 'main',
         preload: CalendarPage.preload,
+    },
+    {
+        section: NavSection.TASKS,
+        path: PATHS.tasks,
+        icon: ChecklistOutlined,
+        access: 'section.tasks',
+        placement: 'main',
+        preload: TaskBoardPage.preload,
     },
     {
         section: NavSection.INSIGHTS,

@@ -9,6 +9,7 @@ import { OrganisationGate, SignupPage } from '@/features/organisation';
 import { CompaniesPage, CompanyPage } from '@/features/platform';
 import { SettingsPage } from '@/features/settings';
 import { AppLayout } from '@/features/shell';
+import { TaskBoardPage } from '@/features/task';
 import { CalendarPage, RequestsPage } from '@/features/time-off';
 import { PageLoader } from '@/shared/components/page-loader';
 import { RouteErrorBoundary } from '@/shared/components/route-error-boundary';
@@ -46,6 +47,10 @@ export const router = createBrowserRouter([
                             {
                                 element: <RequireAccess part="section.calendar" />,
                                 children: [{ path: PATHS.calendar, element: route(<CalendarPage />) }],
+                            },
+                            {
+                                element: <RequireAccess part="section.tasks" />,
+                                children: [{ path: PATHS.tasks, element: route(<TaskBoardPage />) }],
                             },
                             {
                                 element: <RequireAccess part="section.settings" />,

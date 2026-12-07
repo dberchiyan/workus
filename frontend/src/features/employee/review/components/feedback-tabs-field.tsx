@@ -5,12 +5,12 @@ import { useId, useState } from 'react';
 import { type Control, Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { RichTextEditor } from '@/shared/components/rich-text-editor';
 import { cn } from '@/shared/lib/cn';
 
 import { useFieldMessage } from '../hooks/use-field-message';
 import type { CreateReviewFormValues } from '../schemas';
 import { FEEDBACK_SOURCES, type FeedbackSource } from '../types';
-import { RichTextEditor } from './rich-text-editor';
 
 const FIELD: Readonly<Record<FeedbackSource, 'feedbackHr' | 'feedbackTeamLead' | 'feedbackTeam' | 'feedbackClient'>> = {
     hr: 'feedbackHr',

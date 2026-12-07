@@ -125,7 +125,8 @@
             "files": "Files ({{count}})",
             "review": "Review",
             "activity": "Activity",
-            "security": "Security"
+            "security": "Security",
+            "tasks": "Tasks"
         },
         "sections": {
             "overall": "Overall info",
@@ -244,7 +245,13 @@
                 "isRecurring": "Repeats every year",
                 "role": "Role",
                 "plan": "Plan",
-                "heldAt": "Date"
+                "heldAt": "Date",
+                "priority": "Priority",
+                "dueAt": "Due date",
+                "column": "Column",
+                "assignees": "Assignees",
+                "linkedEmployee": "Employee",
+                "description": "Description"
             },
             "previous": "Before:",
             "current": "After:",

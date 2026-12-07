@@ -14,6 +14,7 @@ import enPlatform from '@/locales/en/platform.json';
 import enReview from '@/locales/en/review.json';
 import enSettings from '@/locales/en/settings.json';
 import enShell from '@/locales/en/shell.json';
+import enTask from '@/locales/en/task.json';
 import enTimeOff from '@/locales/en/time-off.json';
 import enValidation from '@/locales/en/validation.json';
 import { env } from '@/shared/config/env';
@@ -37,6 +38,7 @@ export const resources = {
         review: enReview,
         settings: enSettings,
         shell: enShell,
+        task: enTask,
         timeOff: enTimeOff,
     },
 } as const;
