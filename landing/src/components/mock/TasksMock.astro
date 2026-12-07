@@ -1,0 +1,123 @@
+---
+import Avatar from '@/components/ui/Avatar.astro';
+import MuiIcon from '@/components/ui/MuiIcon.astro';
+
+// Three of the board's five columns; the In progress card is the one being dragged (tilted, lifted).
+const COLUMNS = [
+  {
+    label: 'Up next',
+    dot: 'bg-info-dot',
+    cards: [
+      {
+        title: 'Collect the laptop return forms',
+        badge: 'Medium',
+        tone: 'info',
+        due: 'Due Nov 27',
+        people: ['Marcus Reid'],
+      },
+      {
+        title: 'Order welcome kits',
+        badge: 'Low',
+        tone: 'low',
+        due: 'Due Dec 2',
+        people: ['Liam Carter'],
+      },
+    ],
+  },
+  {
+    label: 'In progress',
+    dot: 'bg-warning-dot',
+    cards: [
+      {
+        title: 'Prepare onboarding for the newest starter',
+        badge: 'High',
+        tone: 'warning',
+        due: 'Due Nov 23',
+        people: ['Ava Thompson', 'Olivia Bennett'],
+        isDragged: true,
+      },
+      {
+        title: 'Review the contractor agreements',
+        badge: 'Urgent',
+        tone: 'danger',
+        due: 'Due Nov 20',
+        people: ['Olivia Bennett'],
+      },
+    ],
+  },
+  {
+    label: 'Done',
+    dot: 'bg-success-dot',
+    cards: [
+      {
+        title: 'Run the engagement survey',
+        badge: 'Low',
+        tone: 'low',
+        due: 'Due Nov 9',
+        people: ['Liam Carter'],
+      },
+    ],
+  },
+] as const;
+
+const TONES = {
+  low: 'bg-surface-2 text-muted',
+  info: 'bg-info-bg text-info-fg',
+  warning: 'bg-warning-bg text-warning-fg',
+  danger: 'bg-danger-bg text-danger-fg',
+} as const;
+---
+
+<div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+  {COLUMNS.map((column, index) => (
+    <div
+      class:list={[
+        'anim-rise flex flex-col gap-2 rounded-xl bg-line/45 p-2',
+        index === 2 && 'hidden sm:flex',
+      ]}
+      style={`--i: ${index}`}
+    >
+      <span class="flex items-center gap-1.5 px-1 pt-0.5 text-[0.6875rem] font-semibold text-ink">
+        <span class:list={['size-1.5 rounded-full', column.dot]}></span>
+        {column.label}
+        <span class="rounded-full bg-surface/80 px-1.5 text-[0.5625rem] font-normal text-muted">
+          {column.cards.length}
+        </span>
+      </span>
+      {column.cards.map((card) => (
+        <div
+          class:list={[
+            'flex flex-col gap-1.5 rounded-lg bg-surface p-2 ring-1 ring-line',
+            'isDragged' in card && 'relative z-10 rotate-2 shadow-float',
+          ]}
+        >
+          <span class="flex items-start justify-between gap-1">
+            <span class="text-[0.6875rem] leading-snug font-semibold text-ink">{card.title}</span>
+            {'isDragged' in card && (
+              <MuiIcon name="dragIndicator" class="size-3.5 shrink-0 text-subtle" />
+            )}
+          </span>
+          <span class="flex flex-wrap items-center gap-1.5">
+            <span
+              class:list={[
+                'rounded-full px-1.5 py-px text-[0.5625rem] font-medium',
+                TONES[card.tone],
+              ]}
+            >
+              {card.badge}
+            </span>
+            <span class="flex items-center gap-0.5 text-[0.5625rem] text-muted">
+              <MuiIcon name="event" class="size-2.5" />
+              {card.due}
+            </span>
+          </span>
+          <span class="flex -space-x-1.5">
+            {card.people.map((name) => (
+              <Avatar name={name} size="xs" ring />
+            ))}
+          </span>
+        </div>
+      ))}
+    </div>
+  ))}
+</div>

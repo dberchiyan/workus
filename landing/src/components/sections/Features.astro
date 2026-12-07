@@ -1,12 +1,17 @@
 ---
 import Container from '@/components/ui/Container.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
-import { LANDING } from '@/content/landing';
+import { type Feature, LANDING } from '@/content/landing';
 import FeatureCard from './FeatureCard.astro';
 
 const { features } = LANDING;
-// Bento rows of three columns: 1 + 2, 1 + 2, 2 + 1.
-const WIDE = new Set(['reviews', 'calendar', 'insights']);
+// Bento rows of three columns: 1 + 2, 1 + 2, the task board across the row, 2 + 1.
+const SIZES: Partial<Record<Feature['id'], 'wide' | 'full'>> = {
+  reviews: 'wide',
+  calendar: 'wide',
+  tasks: 'full',
+  insights: 'wide',
+};
 ---
 
 <!--
@@ -28,7 +33,7 @@ const WIDE = new Set(['reviews', 'calendar', 'insights']);
     />
     <div class="mt-12 grid gap-4 sm:mt-16 sm:gap-5 lg:grid-cols-3">
       {features.items.map((feature) => (
-        <FeatureCard feature={feature} wide={WIDE.has(feature.id)} />
+        <FeatureCard feature={feature} size={SIZES[feature.id] ?? 'narrow'} />
       ))}
     </div>
   </Container>

@@ -10,18 +10,20 @@ import EmployeesPageMock from './EmployeesPageMock.astro';
 import InsightsPageMock from './InsightsPageMock.astro';
 import RequestDialogMock from './RequestDialogMock.astro';
 import RequestsPageMock from './RequestsPageMock.astro';
+import TasksPageMock from './TasksPageMock.astro';
 
 /**
  * The app's shell at about two thirds of its real size: the sidebar (brand row, menu, Settings and
  * "Collapse menu" at the bottom), the top bar (command search, notifications, who is signed in)
  * and the page. The hero scene (global.css → "Hero scene") moves the pointer, opens the dialog and
- * switches the pages in the menu's order, scrolling the last one.
+ * switches the pages in the menu's order, drags one card on the Tasks board and scrolls the last page.
  */
 const MENU: readonly { icon: MuiIconName; label: string }[] = [
   { icon: 'dashboard', label: 'Dashboard' },
   { icon: 'people', label: 'Employees' },
   { icon: 'inbox', label: 'Requests' },
   { icon: 'calendar', label: 'Calendar' },
+  { icon: 'checklist', label: 'Tasks' },
   { icon: 'insights', label: 'Insights' },
 ];
 
@@ -33,12 +35,13 @@ const PAGES = [
   EmployeesPageMock,
   RequestsPageMock,
   CalendarPageMock,
+  TasksPageMock,
   InsightsPageMock,
 ] as const;
 ---
 
 <MockFrame
-  label="A tour of Workus: on the admin dashboard (pending requests, people out today, reviews due, joiners and leavers, today's time-off requests) the admin opens James Okafor's vacation request, reads the note and the comments and approves it; then the Employees page with its figures and table, the Requests page (the pending cards, the closed ones below), the Calendar with everyone's time off by day for the month, and Insights, scrolled through: the number of employees by month and department, staff turnover, average tenure and absence."
+  label="A tour of Workus: on the admin dashboard (pending requests, people out today, reviews due, joiners and leavers, today's time-off requests) the admin opens James Okafor's vacation request, reads the note and the comments and approves it; then the Employees page with its figures and table, the Requests page (the pending cards, the closed ones below), the Calendar with everyone's time off by day for the month, the Tasks board, where a card is dragged from Up next to In progress, and Insights, scrolled through: the number of employees by month and department, staff turnover, average tenure and absence."
   class="overflow-hidden rounded-panel bg-canvas shadow-window ring-glass"
   delay={700}
 >

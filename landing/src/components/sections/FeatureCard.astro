@@ -5,22 +5,26 @@ import InsightsMock from '@/components/mock/InsightsMock.astro';
 import MockFrame from '@/components/mock/MockFrame.astro';
 import PeopleMock from '@/components/mock/PeopleMock.astro';
 import ReviewMock from '@/components/mock/ReviewMock.astro';
+import TasksMock from '@/components/mock/TasksMock.astro';
 import TimeOffMock from '@/components/mock/TimeOffMock.astro';
 import Icon from '@/components/ui/Icon.astro';
 import type { Feature } from '@/content/landing';
 
 interface Props {
   feature: Feature;
-  wide: boolean;
+  /** Columns of the three-column bento row: narrow 1, wide 2, full 3 (text and drawing side by side). */
+  size: 'narrow' | 'wide' | 'full';
 }
 
-const { feature, wide } = Astro.props;
+const { feature, size } = Astro.props;
+const wide = size !== 'narrow';
 
 const VISUALS = {
   people: PeopleMock,
   reviews: ReviewMock,
   timeOff: TimeOffMock,
   calendar: CalendarMock,
+  tasks: TasksMock,
   insights: InsightsMock,
   activity: ActivityMock,
 } as const;
@@ -30,12 +34,19 @@ const Visual = VISUALS[feature.id];
 <article
   class:list={[
     'card-lift reveal group flex flex-col overflow-hidden rounded-panel bg-surface shadow-card ring-glass',
-    wide && 'lg:col-span-2',
+    size === 'wide' && 'lg:col-span-2',
+    size === 'full' && 'lg:col-span-3',
     wide ? 'lg:flex-row' : '',
   ]}
 >
   <!-- Text starts at the top in every card; a wide card's drawing fills the row's height. -->
-  <div class:list={['flex flex-col gap-4 p-6 max-lg:pt-5 sm:p-8', wide && 'lg:w-1/2']}>
+  <div
+    class:list={[
+      'flex flex-col gap-4 p-6 max-lg:pt-5 sm:p-8',
+      size === 'wide' && 'lg:w-1/2',
+      size === 'full' && 'lg:w-2/5',
+    ]}
+  >
     <span class="flex size-11 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
       <Icon name={feature.icon} class="size-5.5" />
     </span>
@@ -53,7 +64,9 @@ const Visual = VISUALS[feature.id];
   <div
     class:list={[
       'relative flex items-center px-6 pt-6 max-lg:order-first sm:px-8 sm:pt-8',
-      wide ? 'lg:w-1/2 lg:items-stretch lg:py-8 lg:pl-0' : 'lg:mt-auto lg:pt-0 lg:pb-8',
+      size === 'wide' && 'lg:w-1/2 lg:items-stretch lg:py-8 lg:pl-0',
+      size === 'full' && 'lg:w-3/5 lg:items-stretch lg:py-8 lg:pl-0',
+      size === 'narrow' && 'lg:mt-auto lg:pt-0 lg:pb-8',
     ]}
   >
     <MockFrame

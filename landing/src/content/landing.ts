@@ -5,7 +5,7 @@ import type { IconName } from '@/components/ui/icons';
  * language is a second object of the same type.
  */
 export interface Feature {
-  id: 'people' | 'reviews' | 'timeOff' | 'calendar' | 'insights' | 'activity';
+  id: 'people' | 'reviews' | 'timeOff' | 'calendar' | 'tasks' | 'insights' | 'activity';
   icon: IconName;
   title: string;
   text: string;
@@ -59,7 +59,7 @@ export const LANDING = {
     eyebrow: 'Open-source HR for small teams',
     titleStart: 'Day-to-day HR,',
     titleAccent: 'without the busywork.',
-    lead: 'People, salaries, time off and a shared calendar in one place. Admins run the company, employees handle their own time off.',
+    lead: 'People, salaries, time off, tasks and a shared calendar in one place. Admins run the company, employees handle their own time off.',
     primary: 'Try the live demo',
     secondary: 'Create your company',
     note: 'No card, no install.',
@@ -126,6 +126,17 @@ export const LANDING = {
         points: ['Approved and pending side by side', 'Filter by type, search by name'],
       },
       {
+        id: 'tasks',
+        icon: 'checklist',
+        title: 'Task board',
+        text: 'Backlog, Up next, In progress, Review and Done. Admins create tasks and give them to people, everyone drags their cards as the work moves.',
+        points: [
+          'Priority, due date and the person a task is about',
+          'Comments and the history of every task',
+          'A notice when a task is given to you or due tomorrow',
+        ],
+      },
+      {
         id: 'insights',
         icon: 'chart',
         title: 'Insights',
@@ -176,7 +187,12 @@ export const LANDING = {
         price: '0',
         limit: 'Up to 10 employees',
         summary: 'The basics for a small team.',
-        features: ['Employee directory', 'Time off with balances', 'Company calendar and holidays'],
+        features: [
+          'Employee directory',
+          'Time off with balances',
+          'Company calendar and holidays',
+          'Task board',
+        ],
       },
       {
         id: 'team',
@@ -224,7 +240,7 @@ export const LANDING = {
       {
         icon: 'history',
         title: 'Change history',
-        text: 'Every change to people, reviews and requests is recorded. Nobody can edit or delete it.',
+        text: 'Every change to people, reviews, requests and tasks is recorded. Nobody can edit or delete it.',
       },
       {
         icon: 'eye',
@@ -242,7 +258,7 @@ export const LANDING = {
     eyebrow: 'Live demo',
     title: 'Try it as',
     titleAccent: 'any role',
-    lead: 'Two sample companies with people, reviews and requests. Each role sees its own part. One password for every account.',
+    lead: 'Two sample companies with people, reviews, requests and tasks. Each role sees its own part. One password for every account.',
     passwordLabel: 'Password',
     open: 'Open the demo',
     note: 'Shared accounts: passwords and sessions are locked. Data resets daily at 08:00 Kyiv.',

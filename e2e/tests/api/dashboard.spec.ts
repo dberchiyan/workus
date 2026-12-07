@@ -187,11 +187,13 @@ test.describe('Dashboard API', () => {
         expect((await dashboard(admin)).movements.leaving).toBe(before.leaving);
     });
 
+    /** The out-today preview holds the first few people by name, so the new person is named to sort first. */
     test('a pending request counts until approved, then its person is out today', async ({ httpAs }) => {
         const admin = await httpAs(ACCOUNTS.osdbAdmin);
         const adminId = await userIdOf(admin);
         const today = todayIso();
         const hired = await hireEmployee(admin, DOMAIN, {
+            firstName: 'Aaron',
             startsAt: addDays(today, -14),
             responsibleUserIds: [adminId],
         });

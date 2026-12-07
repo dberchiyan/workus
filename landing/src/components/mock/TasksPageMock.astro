@@ -1,0 +1,280 @@
+---
+import Avatar from '@/components/ui/Avatar.astro';
+import MuiIcon from '@/components/ui/MuiIcon.astro';
+
+/**
+ * The Tasks page, drawn as it is: the filter bar and the five columns. In the hero scene the
+ * pointer drags "Prepare onboarding for the newest starter" from Up next to the end of In
+ * progress once (global.css → "Hero scene"): the card lifts, the card under it slides up, a slot
+ * opens where it lands and both counts change. Overdue days are drawn in red without the word
+ * (a drawing, described by the window's label). Cards have one fixed height, so every move is a
+ * transform by a known distance (`--task-pitch-x`, `--task-pitch-y`). Phones see Up next and In
+ * progress (the board is shifted by one column, as if scrolled).
+ */
+type Priority = 'low' | 'medium' | 'high' | 'urgent';
+
+interface Task {
+  title: string;
+  priority: Priority;
+  due?: string;
+  overdue?: boolean;
+  people: readonly string[];
+}
+
+const PRIORITY: Record<Priority, { label: string; badge: string; dot: string }> = {
+  low: { label: 'Low', badge: 'bg-surface-2 text-muted', dot: 'bg-subtle' },
+  medium: { label: 'Medium', badge: 'bg-info-bg text-info-fg', dot: 'bg-info-dot' },
+  high: { label: 'High', badge: 'bg-warning-bg text-warning-fg', dot: 'bg-warning-dot' },
+  urgent: { label: 'Urgent', badge: 'bg-danger-bg text-danger-fg', dot: 'bg-danger-dot' },
+};
+
+const DRAGGED: Task = {
+  title: 'Prepare onboarding for the newest starter',
+  priority: 'high',
+  due: 'Nov 23',
+  people: ['Ava Thompson', 'Olivia Bennett'],
+};
+
+const COLUMNS: readonly {
+  id: string;
+  label: string;
+  dot: string;
+  count: string;
+  tasks: readonly Task[];
+}[] = [
+  {
+    id: 'backlog',
+    label: 'Backlog',
+    dot: 'bg-subtle',
+    count: '2',
+    tasks: [
+      { title: 'Refresh the employee handbook', priority: 'low', people: ['Olivia Bennett'] },
+      {
+        title: 'Plan the summer team offsite',
+        priority: 'medium',
+        due: 'Jan 21, 2027',
+        people: ['Liam Carter', 'Marcus Reid'],
+      },
+    ],
+  },
+  {
+    id: 'upNext',
+    label: 'Up next',
+    dot: 'bg-info-dot',
+    count: '2',
+    tasks: [
+      {
+        title: 'Collect the laptop return forms',
+        priority: 'medium',
+        due: 'Nov 27',
+        people: ['Marcus Reid'],
+      },
+    ],
+  },
+  {
+    id: 'inProgress',
+    label: 'In progress',
+    dot: 'bg-warning-dot',
+    count: '2',
+    tasks: [
+      {
+        title: 'Update next year’s holiday calendar',
+        priority: 'medium',
+        due: 'Nov 13',
+        overdue: true,
+        people: ['Olivia Bennett'],
+      },
+      {
+        title: 'Review the contractor agreements',
+        priority: 'urgent',
+        due: 'Nov 20',
+        people: ['Ava Thompson', 'Olivia Bennett'],
+      },
+    ],
+  },
+  {
+    id: 'review',
+    label: 'Review',
+    dot: 'bg-brand',
+    count: '1',
+    tasks: [
+      {
+        title: 'Draft the remote work policy',
+        priority: 'high',
+        due: 'Nov 12',
+        overdue: true,
+        people: ['Ava Thompson', 'Liam Carter'],
+      },
+    ],
+  },
+  {
+    id: 'done',
+    label: 'Done',
+    dot: 'bg-success-dot',
+    count: '1',
+    tasks: [
+      {
+        title: 'Run the engagement survey',
+        priority: 'low',
+        due: 'Nov 9',
+        people: ['Liam Carter'],
+      },
+    ],
+  },
+];
+
+// The counts that change with the move: Up next loses the card, In progress gains it.
+const AFTER: Record<string, string> = { upNext: '1', inProgress: '3' };
+---
+
+<div class="scene-tasks flex flex-col gap-4 p-4 lg:p-5">
+  <div class="flex items-center justify-between gap-3">
+    <div class="flex flex-col gap-0.5">
+      <p class="text-lg font-semibold tracking-[-0.02em] text-ink">Tasks</p>
+      <p class="hidden text-[0.625rem] text-muted sm:block">
+        Plan and track the company’s work. Drag a card to move it
+      </p>
+    </div>
+    <span class="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[0.6875rem] font-semibold text-on-brand shadow-card">
+      <MuiIcon name="add" class="size-3.5" />
+      New task
+    </span>
+  </div>
+
+  <div class="flex items-center gap-1.5 overflow-hidden text-[0.625rem] font-medium whitespace-nowrap">
+    <span class="flex h-7 items-center rounded-full border border-line bg-surface px-2.5 text-ink-2">
+      Mine
+    </span>
+    <span class="flex h-7 items-center rounded-full border border-line bg-surface px-2.5 text-ink-2">
+      Overdue
+    </span>
+    <span class="mx-1 h-4 w-px bg-line"></span>
+    {['Assignee', 'Employee'].map((label) => (
+      <span class="hidden h-7 w-28 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2 font-normal text-subtle sm:flex">
+        <MuiIcon name="person" class="size-3" />
+        {label}
+        <MuiIcon name="dropDown" class="ml-auto size-3.5" />
+      </span>
+    ))}
+    <span class="flex h-7 w-24 items-center rounded-md border border-line-strong bg-surface px-2 font-normal text-ink-2">
+      Any priority
+      <MuiIcon name="dropDown" class="ml-auto size-3.5 text-subtle" />
+    </span>
+  </div>
+
+  <div class="overflow-hidden">
+    <div class="flex items-stretch gap-2 max-sm:-translate-x-[var(--task-pitch-x)]">
+      {COLUMNS.map((column) => (
+        <section class="flex w-38 shrink-0 flex-col gap-1.5 rounded-xl bg-line/45 p-1.5">
+          <div class="flex items-center gap-1.5 px-1.5 pt-1">
+            <span class:list={['size-1.5 rounded-full', column.dot]}></span>
+            <span class="text-[0.6875rem] font-semibold text-ink">{column.label}</span>
+            {column.id in AFTER ? (
+              <span class="scene-swap rounded-full bg-surface/80 px-1.5 text-[0.5625rem] text-muted tabular-nums">
+                <span class="scene-task-before">{column.count}</span>
+                <span class="scene-task-after">{AFTER[column.id]}</span>
+              </span>
+            ) : (
+              <span class="rounded-full bg-surface/80 px-1.5 text-[0.5625rem] text-muted tabular-nums">
+                {column.count}
+              </span>
+            )}
+          </div>
+          <span class="flex items-center gap-1.5 px-1.5 py-1 text-[0.625rem] text-subtle">
+            <MuiIcon name="add" class="size-3" />
+            Add a task…
+          </span>
+          <div class="relative flex flex-col gap-1.5">
+            {column.id === 'upNext' && (
+              <div class="task-card-h">
+                <div class="scene-drag absolute inset-x-0 top-0 z-20">
+                  <div class="scene-drag-card relative">
+                    <span class="scene-drag-shadow absolute inset-0 rounded-lg shadow-float"></span>
+                    <article class="task-card-h relative flex flex-col justify-between rounded-lg bg-surface p-2 ring-1 ring-line">
+                      <p class="truncate text-[0.625rem] font-semibold text-ink">{DRAGGED.title}</p>
+                      <span class="flex items-center gap-1.5">
+                        <span
+                          class:list={[
+                            'inline-flex items-center gap-1 rounded-full px-1.5 py-px text-[0.5rem] font-medium',
+                            PRIORITY[DRAGGED.priority].badge,
+                          ]}
+                        >
+                          <span
+                            class:list={['size-1 rounded-full', PRIORITY[DRAGGED.priority].dot]}
+                          ></span>
+                          {PRIORITY[DRAGGED.priority].label}
+                        </span>
+                        <span class="flex items-center gap-0.5 text-[0.5rem] text-muted">
+                          <MuiIcon name="event" class="size-2.5" />
+                          Due {DRAGGED.due}
+                        </span>
+                      </span>
+                      <span class="flex -space-x-1.5">
+                        {DRAGGED.people.map((name) => (
+                          <Avatar name={name} size="xs" ring />
+                        ))}
+                      </span>
+                    </article>
+                  </div>
+                  <!-- The drag's own pointer rides with the card (the stage's pointer rests meanwhile). -->
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="scene-drag-arrow absolute top-5 right-6 size-5 drop-shadow-sm"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M5.5 3.5 18.5 12l-5.6 1.2-2.9 5.3z"
+                      class="fill-ink stroke-surface"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                </div>
+              </div>
+            )}
+            {column.tasks.map((task) => (
+              <article
+                class:list={[
+                  'task-card-h flex flex-col justify-between rounded-lg bg-surface p-2 ring-1 ring-line',
+                  column.id === 'upNext' && 'scene-drag-next',
+                ]}
+              >
+                <p class="truncate text-[0.625rem] font-semibold text-ink">{task.title}</p>
+                <span class="flex items-center gap-1.5 whitespace-nowrap">
+                  <span
+                    class:list={[
+                      'inline-flex items-center gap-1 rounded-full px-1.5 py-px text-[0.5rem] font-medium',
+                      PRIORITY[task.priority].badge,
+                    ]}
+                  >
+                    <span class:list={['size-1 rounded-full', PRIORITY[task.priority].dot]}></span>
+                    {PRIORITY[task.priority].label}
+                  </span>
+                  {task.due && (
+                    <span
+                      class:list={[
+                        'flex items-center gap-0.5 text-[0.5rem]',
+                        task.overdue ? 'text-danger-fg' : 'text-muted',
+                      ]}
+                    >
+                      <MuiIcon name="event" class="size-2.5" />
+                      {task.overdue ? task.due : `Due ${task.due}`}
+                    </span>
+                  )}
+                </span>
+                <span class="flex -space-x-1.5">
+                  {task.people.map((name) => (
+                    <Avatar name={name} size="xs" ring />
+                  ))}
+                </span>
+              </article>
+            ))}
+            {column.id === 'inProgress' && (
+              <div class="scene-drop-slot task-card-h rounded-lg border border-dashed border-brand/50 bg-brand-soft/40"></div>
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</div>
