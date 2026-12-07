@@ -99,7 +99,7 @@
             "prettier --write",
             "eslint --fix"
         ],
-        "*.{json,md,prisma}": [
+        "*.{json,md}": [
             "prettier --write"
         ]
     }
