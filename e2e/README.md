@@ -12,20 +12,21 @@ Playwright tests against the whole stack: the built backend on a fresh database,
 
 UI flows:
 
-| Spec                            | Flow                                                                                                                                                 |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auth.spec.ts`                  | Sign-in returns to the page asked for (desktop and phone) · a wrong password · sign-out                                                              |
-| `sign-up.spec.ts`               | A new company waits for approval, a platform admin approves it, the owner gets in                                                                    |
-| `employees.spec.ts`             | An owner adds an employee, who signs in with the one-time password                                                                                   |
-| `time-off.spec.ts`              | An employee asks for days off, the responsible admin approves, the employee sees it                                                                  |
-| `reviews.spec.ts`               | An admin records a completed review with a new salary                                                                                                |
-| `billing.spec.ts`               | Starter locks paid features · upgrade through checkout · scheduled downgrade · keep the plan                                                         |
-| `access.spec.ts`                | Another company's record answers like a missing one · an employee sees only their sections                                                           |
-| `ui/time-off-decisions.spec.ts` | Reject with a reason, the employee reads it (also phone) · an employee cancels their request · the calendar opens a request in place and approves it |
-| `ui/employee-lifecycle.spec.ts` | Terminate, sign-in refused, cancel the termination · reset a password, the one-time password signs in · find a person in the list (also phone)       |
-| `ui/review-changes.spec.ts`     | Complete a review with a raise, delete it through its confirmation                                                                                   |
-| `ui/settings.spec.ts`           | Sign out of other sessions · holidays add / rename / remove · a department and a position · rename the company                                       |
-| `ui/shell.spec.ts`              | The bell's unread decision, mark all read · the command menu opens a page and a person · Insights on Business                                        |
+| Spec                            | Flow                                                                                                                                                  |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth.spec.ts`                  | Sign-in returns to the page asked for (desktop and phone) · a wrong password · sign-out                                                               |
+| `sign-up.spec.ts`               | A new company waits for approval, a platform admin approves it, the owner gets in                                                                     |
+| `employees.spec.ts`             | An owner adds an employee, who signs in with the one-time password                                                                                    |
+| `time-off.spec.ts`              | An employee asks for days off, the responsible admin approves, the employee sees it                                                                   |
+| `reviews.spec.ts`               | An admin records a completed review with a new salary                                                                                                 |
+| `billing.spec.ts`               | Starter locks paid features · upgrade through checkout · scheduled downgrade · keep the plan                                                          |
+| `access.spec.ts`                | Another company's record answers like a missing one · an employee sees only their sections                                                            |
+| `ui/time-off-decisions.spec.ts` | Reject with a reason, the employee reads it (also phone) · an employee cancels their request · the calendar opens a request in place and approves it  |
+| `ui/employee-lifecycle.spec.ts` | Terminate, sign-in refused, cancel the termination · reset a password, the one-time password signs in · find a person in the list (also phone)        |
+| `ui/review-changes.spec.ts`     | Complete a review with a raise, delete it through its confirmation                                                                                    |
+| `ui/settings.spec.ts`           | Sign out of other sessions · holidays add / rename / remove · a department and a position · rename the company                                        |
+| `ui/shell.spec.ts`              | The bell's unread decision, mark all read · the command menu opens a page and a person · Insights on Business                                         |
+| `ui/task-board.spec.ts`         | Drag a task (mouse, keyboard), open it from the bell, move it to Done · a notice and back keep the filter · quick add · delete · filters (also phone) |
 
 Landing (`tests/landing/landing.spec.ts`, at both widths): one `<h1>`, parseable JSON-LD, nav anchors resolve to
 sections, every call to action's `href`, the FAQ equals the content and opens by keyboard, no horizontal scroll, no

@@ -21,8 +21,10 @@ import {
     ROUTES,
     routesWith,
     servedOperations,
+    TASK_ACCESS,
     unknownIds,
 } from '../../support/policy-helpers.ts';
+import { createTaskOk, readTask, type Task, TASKS } from '../../support/task-helpers.ts';
 
 const NOT_A_UUID = 'not-a-uuid';
 
@@ -51,6 +53,8 @@ test.describe('API policies', () => {
     let colleague: HttpClient;
     let platformAdmin: HttpClient;
     let ids: PathIds;
+    let ownerId: string;
+    let colleagueEmployeeId: string;
 
     test.beforeAll(async ({ playwright }) => {
         resetRateLimits();
@@ -65,7 +69,9 @@ test.describe('API policies', () => {
         const arranger = await ApiSession.signIn(request, ACCOUNTS.osdbOwner);
         const person = newPerson('osdb.io');
         const hired = await arranger.hire(person);
+        ownerId = (await arranger.me()).id;
         await arranger.dispose();
+        colleagueEmployeeId = hired.id;
         colleague = await HttpClient.signedIn(request, { email: person.email, password: hired.temporaryPassword });
         ids = await readCompanyIds(owner, admin);
     });
@@ -78,6 +84,30 @@ test.describe('API policies', () => {
 
     /** Platform routes are called by the platform admin, every other route by the company owner (all authorities). */
     const callerFor = (route: Route): HttpClient => (route.access === ACCESS.PLATFORM ? platformAdmin : owner);
+
+    /** Every route with a `{taskId}`, by its path and method. */
+    const taskRoutes = (): Route[] => ROUTES.filter((route) => route.path.includes('{taskId}'));
+
+    const routeOf = (method: Route['method'], path: string): Route =>
+        required(
+            ROUTES.find((route) => route.method === method && route.path === path),
+            `${method} ${path}`,
+        );
+
+    /** A fresh task given to the given people, about the given employee, with a comment of the owner's on it. */
+    const taskWithComment = async (
+        assigneeIds: string[],
+        linkedEmployeeId: string | null,
+    ): Promise<{ task: Task; ids: PathIds }> => {
+        const task = await createTaskOk(owner, { assigneeIds, linkedEmployeeId });
+        const comment = await owner.post<{ id: string }>(
+            `${TASKS}/${task.id}/comments`,
+            { body: 'Please start with the checklist.' },
+            { idempotencyKey: true },
+        );
+        expect(comment.status).toBe(200);
+        return { task, ids: { ...ids, taskId: task.id, taskCommentId: comment.body.id } };
+    };
 
     /** Reads one of the employee's own requests that is still pending, with its comments. */
     const ownPendingRequest = async (): Promise<Request> => {
@@ -92,7 +122,7 @@ test.describe('API policies', () => {
         const served = await servedOperations(playwright.request);
 
         expect(ROUTES.map(routeName).toSorted()).toEqual(served.toSorted());
-        expect(served).toHaveLength(88);
+        expect(served).toHaveLength(101);
     });
 
     test('a visitor gets 401 on every route that is not public, and the public billing info stays open', async () => {
@@ -117,8 +147,8 @@ test.describe('API policies', () => {
         }
     });
 
-    test('every admin and platform route with an id: an unknown id answers 404 to its admin', async () => {
-        const routes = routesWith([...ADMIN_ACCESS, ACCESS.PLATFORM]).filter(hasPathId);
+    test('every admin, task and platform route with an id: an unknown id answers 404 to its admin', async () => {
+        const routes = routesWith([...ADMIN_ACCESS, ...TASK_ACCESS, ACCESS.PLATFORM]).filter(hasPathId);
         expect(routes.length).toBeGreaterThan(30);
         for (const route of routes) {
             const caller = callerFor(route);
@@ -226,6 +256,78 @@ test.describe('API policies', () => {
         }
         const after = await employee.get<{ content: Notification[] }>('/api/v1/notifications');
         expect(after.body.content.find((item) => item.id === notice.id)?.readAt).toBeNull();
+    });
+
+    test('/tasks/{taskId}…: an employee gets 403 on creating, and on every route of a task not given to or about them', async () => {
+        const { task, ids: taskIds } = await taskWithComment([ownerId], null);
+
+        const created = await callRoute(employee, routeOf('POST', '/api/v1/tasks'), '/api/v1/tasks');
+        expect.soft(created.status, 'POST /api/v1/tasks').toBe(403);
+        for (const route of taskRoutes()) {
+            const real = await callRoute(employee, route, fillPath(route, taskIds));
+            const unknown = await callRoute(employee, route, fillPath(route, unknownIds()));
+            expect.soft(real.status, routeName(route)).toBe(403);
+            expect.soft(unknown.status, `${routeName(route)} with unknown ids`).toBe(403);
+        }
+        const after = await readTask(owner, task.id);
+        expect(after).toMatchObject({ column: 'BACKLOG', version: task.version, commentCount: 1 });
+        expect(after.history.map((entry) => entry.action)).toEqual(['task.created']);
+    });
+
+    test('/tasks/{taskId}…: an employee the task is only about reads it, and gets 403 on moving, commenting, editing and deleting', async () => {
+        const { task, ids: taskIds } = await taskWithComment([ownerId], colleagueEmployeeId);
+        const read = routeOf('GET', '/api/v1/tasks/{taskId}');
+
+        expect((await callRoute(colleague, read, fillPath(read, taskIds))).status).toBe(200);
+        for (const route of taskRoutes().filter((candidate) => candidate !== read)) {
+            const result = await callRoute(colleague, route, fillPath(route, taskIds));
+            expect.soft(result.status, routeName(route)).toBe(403);
+        }
+        const after = await readTask(owner, task.id);
+        expect(after).toMatchObject({ column: 'BACKLOG', version: task.version, commentCount: 1 });
+    });
+
+    test('/tasks/{taskId}…: an assignee reads, moves and comments, and gets 403 on editing, deleting and the owner’s comment', async () => {
+        const colleagueId = (await colleague.get<{ id: string }>('/api/v1/auth/me')).body.id;
+        const { task, ids: taskIds } = await taskWithComment([colleagueId], null);
+        const path = (route: Route): string => fillPath(route, taskIds);
+        const allowed = [
+            routeOf('GET', '/api/v1/tasks/{taskId}'),
+            routeOf('PUT', '/api/v1/tasks/{taskId}/placement'),
+            routeOf('POST', '/api/v1/tasks/{taskId}/comments'),
+        ];
+
+        for (const route of allowed) {
+            expect.soft((await callRoute(colleague, route, path(route))).status, routeName(route)).toBe(200);
+        }
+        for (const route of taskRoutes().filter((candidate) => !allowed.includes(candidate))) {
+            expect.soft((await callRoute(colleague, route, path(route))).status, routeName(route)).toBe(403);
+        }
+        const after = await readTask(owner, task.id);
+        expect(after.title).toBe(task.title);
+        expect(after.comments.map((comment) => comment.id)).toContain(taskIds.taskCommentId);
+    });
+
+    test('GET /employees/{employeeId}/tasks and /task-assignee-candidates: an employee gets 403', async () => {
+        for (const route of [
+            routeOf('GET', '/api/v1/employees/{employeeId}/tasks'),
+            routeOf('GET', '/api/v1/task-assignee-candidates'),
+        ]) {
+            const result = await callRoute(
+                employee,
+                route,
+                fillPath(route, { ...ids, employeeId: colleagueEmployeeId }),
+            );
+            expect.soft(result.status, routeName(route)).toBe(403);
+        }
+    });
+
+    test('POST /task-due-reminder-runs: an owner, an admin and an employee get 403', async () => {
+        for (const caller of [owner, admin, employee]) {
+            const result = await caller.post('/api/v1/task-due-reminder-runs');
+            expect.soft(result.status).toBe(403);
+            expect.soft(errorCode(result)).toBe('FORBIDDEN');
+        }
     });
 
     test('DELETE /auth/sessions/{sessionId}: another user of the company gets 403', async () => {

@@ -84,20 +84,40 @@ const listPaths = (ids: PathIds): string[] => [
     `/api/v1/dashboard/admin/birthdays?from=${MONTH_START}&to=${MONTH_END}&size=100`,
     '/api/v1/notifications?size=100',
     '/api/v1/auth/security-log?size=100',
+    '/api/v1/tasks',
+    '/api/v1/tasks/assigned',
+    `/api/v1/tasks/${ids.taskId}`,
+    `/api/v1/employees/${ids.employeeId}/tasks?size=100`,
+    '/api/v1/task-assignee-candidates',
 ];
 
-/** The other company's ids that must never show up: its people, users, requests, comments, holidays, structure. */
+/**
+ * The other company's ids that must never show up: its people, users, requests, comments, holidays, structure, tasks
+ * and task comments.
+ */
 const fingerprint = async (company: Company): Promise<string[]> => {
-    const [active, terminated, pending, closed] = await Promise.all([
+    const [active, terminated, pending, closed, board] = await Promise.all([
         company.owner.get<{ content: Person[] }>('/api/v1/employees?size=100'),
         company.owner.get<{ content: Person[] }>('/api/v1/employees?status=TERMINATED&size=100'),
         company.owner.get<{ content: { id: string }[] }>('/api/v1/time-off-requests?state=PENDING&size=100'),
         company.owner.get<{ content: { id: string }[] }>('/api/v1/time-off-requests?state=CLOSED&size=100'),
+        company.owner.get<{ columns: { tasks: { id: string }[] }[] }>('/api/v1/tasks'),
     ]);
     const people = [...active.body.content, ...terminated.body.content].flatMap((person) => [person.id, person.userId]);
     const requests = [...pending.body.content, ...closed.body.content].map((request) => request.id);
+    const tasks = board.body.columns.flatMap((column) => column.tasks.map((task) => task.id));
     const { ids } = company;
-    return [...people, ...requests, ids.commentId, ids.holidayId, ids.departmentId, ids.positionId, ids.userId];
+    return [
+        ...people,
+        ...requests,
+        ...tasks,
+        ids.commentId,
+        ids.taskCommentId,
+        ids.holidayId,
+        ids.departmentId,
+        ids.positionId,
+        ids.userId,
+    ];
 };
 
 test.describe('Tenant isolation', () => {
@@ -192,6 +212,8 @@ test.describe('Tenant isolation', () => {
             '/api/v1/notifications?size=100',
             '/api/v1/organisation',
             '/api/v1/auth/security-log?size=100',
+            '/api/v1/tasks',
+            '/api/v1/tasks/assigned',
         ]) {
             const result = await employee.get(path);
             const text = JSON.stringify(result.body);

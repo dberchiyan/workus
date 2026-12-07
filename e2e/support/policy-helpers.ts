@@ -19,6 +19,9 @@ export const ACCESS = {
     RESPONSIBLE: 'responsible',
     OWNER: 'owner',
     PLATFORM: 'platform',
+    TASK_READER: 'task-reader',
+    TASK_ASSIGNEE: 'task-assignee',
+    TASK_AUTHOR: 'task-author',
 } as const;
 
 export type Access = (typeof ACCESS)[keyof typeof ACCESS];
@@ -36,7 +39,9 @@ export type PathParam =
     | 'departmentId'
     | 'positionId'
     | 'userId'
-    | 'organisationId';
+    | 'organisationId'
+    | 'taskId'
+    | 'taskCommentId';
 
 export type PathIds = Readonly<Record<PathParam, string>>;
 
@@ -45,6 +50,8 @@ export interface Route {
     path: string;
     access: Access;
     body?: unknown;
+    /** The id each `{param}` takes when it is not the id of the same name (a task's `{commentId}`). */
+    ids?: Readonly<Record<string, PathParam>>;
 }
 
 const TODAY = todayIso();
@@ -54,6 +61,8 @@ const PERSON = { firstName: 'Mallory', lastName: 'Intruder', email: `mallory.${r
 const REVIEW = { title: 'Mallory review', reviewedAt: TODAY, status: 'SCHEDULED', responsibleUserIds: [] };
 const HOLIDAY = { heldAt: NEXT_YEAR_DAY, name: 'Mallory day', isRecurring: false };
 const EMPLOYEE = { ...PERSON, positionId: randomUUID(), startsAt: TODAY, version: 0 };
+const TASK = { title: 'Mallory task', priority: 'LOW', assigneeIds: [randomUUID()] };
+const TASK_COMMENT_IDS = { commentId: 'taskCommentId' } as const;
 
 /**
  * Every operation of the API with the access its policy grants. Mutating routes carry a valid-looking body, so a
@@ -94,6 +103,35 @@ export const ROUTES: readonly Route[] = [
     },
     { method: 'GET', path: '/api/v1/time-off/calendar', access: ACCESS.MEMBER },
     { method: 'GET', path: '/api/v1/holidays', access: ACCESS.MEMBER },
+    { method: 'GET', path: '/api/v1/tasks', access: ACCESS.MEMBER },
+    { method: 'GET', path: '/api/v1/tasks/assigned', access: ACCESS.MEMBER },
+
+    { method: 'GET', path: '/api/v1/tasks/{taskId}', access: ACCESS.TASK_READER },
+    {
+        method: 'PUT',
+        path: '/api/v1/tasks/{taskId}/placement',
+        access: ACCESS.TASK_ASSIGNEE,
+        body: { column: 'BACKLOG', afterTaskId: null, beforeTaskId: null, version: 0 },
+    },
+    {
+        method: 'POST',
+        path: '/api/v1/tasks/{taskId}/comments',
+        access: ACCESS.TASK_ASSIGNEE,
+        body: { body: 'Mallory was here' },
+    },
+    {
+        method: 'PUT',
+        path: '/api/v1/tasks/{taskId}/comments/{commentId}',
+        access: ACCESS.TASK_AUTHOR,
+        body: { body: 'Mallory was here' },
+        ids: TASK_COMMENT_IDS,
+    },
+    {
+        method: 'DELETE',
+        path: '/api/v1/tasks/{taskId}/comments/{commentId}',
+        access: ACCESS.TASK_AUTHOR,
+        ids: TASK_COMMENT_IDS,
+    },
 
     { method: 'PUT', path: '/api/v1/notifications/{notificationId}/read', access: ACCESS.OWN },
     { method: 'POST', path: '/api/v1/time-off/requests/{requestId}/cancel', access: ACCESS.OWN },
@@ -215,6 +253,16 @@ export const ROUTES: readonly Route[] = [
     { method: 'GET', path: '/api/v1/dashboard/admin/reviews', access: ACCESS.ADMIN },
     { method: 'GET', path: '/api/v1/dashboard/admin/birthdays', access: ACCESS.ADMIN },
     { method: 'GET', path: '/api/v1/insights', access: ACCESS.ADMIN },
+    {
+        method: 'POST',
+        path: '/api/v1/tasks',
+        access: ACCESS.ADMIN,
+        body: { ...TASK, column: 'BACKLOG' },
+    },
+    { method: 'PUT', path: '/api/v1/tasks/{taskId}', access: ACCESS.ADMIN, body: { ...TASK, version: 0 } },
+    { method: 'DELETE', path: '/api/v1/tasks/{taskId}', access: ACCESS.ADMIN },
+    { method: 'GET', path: '/api/v1/employees/{employeeId}/tasks', access: ACCESS.ADMIN },
+    { method: 'GET', path: '/api/v1/task-assignee-candidates', access: ACCESS.ADMIN },
 
     { method: 'POST', path: '/api/v1/time-off-requests/{requestId}/approval', access: ACCESS.RESPONSIBLE },
     {
@@ -250,7 +298,14 @@ export const ROUTES: readonly Route[] = [
         access: ACCESS.PLATFORM,
         body: { reason: 'Mallory says no' },
     },
+    { method: 'POST', path: '/api/v1/task-due-reminder-runs', access: ACCESS.PLATFORM },
 ];
+
+/**
+ * Task routes with an id: admins and owners reach any task of their company (another company's id answers 404, like an
+ * unknown one); an employee reaches only the tasks given to them (to read: also linked to them), else 403.
+ */
+export const TASK_ACCESS: readonly Access[] = [ACCESS.TASK_READER, ACCESS.TASK_ASSIGNEE, ACCESS.TASK_AUTHOR];
 
 /** Routes of a company's members: everything but the public, own-account and platform routes. */
 export const TENANT_ACCESS: readonly Access[] = [
@@ -260,6 +315,7 @@ export const TENANT_ACCESS: readonly Access[] = [
     ACCESS.ADMIN,
     ACCESS.RESPONSIBLE,
     ACCESS.OWNER,
+    ...TASK_ACCESS,
 ];
 
 /** Ownership routes: the caller must be the owner of the row, so another user — or another company — gets 403. */
@@ -291,7 +347,8 @@ const isPathParam = (name: string, ids: PathIds): name is PathParam => name in i
 /** The route's path with every `{param}` replaced from `ids`; `override` replaces single parameters. */
 export const fillPath = (route: Route, ids: PathIds, override: Readonly<Record<string, string>> = {}): string =>
     route.path.replace(PATH_PARAM, (_match, name: string) => {
-        const value = override[name] ?? (isPathParam(name, ids) ? ids[name] : undefined);
+        const key = route.ids?.[name] ?? name;
+        const value = override[name] ?? (isPathParam(key, ids) ? ids[key] : undefined);
         if (value === undefined) {
             throw new Error(`No id for {${name}} in ${routeName(route)}`);
         }
@@ -311,6 +368,8 @@ export const unknownIds = (): PathIds => ({
     positionId: randomUUID(),
     userId: randomUUID(),
     organisationId: randomUUID(),
+    taskId: randomUUID(),
+    taskCommentId: randomUUID(),
 });
 
 /** Calls the route on the given path the way the app would: POSTs carry a fresh `Idempotency-Key`. */
@@ -385,11 +444,40 @@ interface Administrator extends Identified {
     role: string;
 }
 
+interface Board {
+    columns: { tasks: (Identified & { commentCount: number })[] }[];
+}
+
+/**
+ * A task of the company with a comment on it: the first one that has comments, else the first task, which the admin
+ * then comments on (the seed writes no task comments).
+ */
+const commentedTask = async (admin: HttpClient): Promise<{ taskId: string; taskCommentId: string }> => {
+    const board = await admin.get<Board>('/api/v1/tasks');
+    const tasks = board.body.columns.flatMap((column) => column.tasks);
+    const task = required(tasks.find((item) => item.commentCount > 0) ?? tasks[0], 'task');
+    const detail = await admin.get<{ comments: Identified[] }>(`/api/v1/tasks/${task.id}`);
+    const existing = detail.body.comments[0];
+    if (existing) {
+        return { taskId: task.id, taskCommentId: existing.id };
+    }
+    const posted = await admin.post<Identified>(
+        `/api/v1/tasks/${task.id}/comments`,
+        { body: 'Checked with the team — on track.' },
+        { idempotencyKey: true },
+    );
+    if (posted.status !== 200) {
+        throw new Error(`Setup: commenting on a task answered ${posted.status}: ${JSON.stringify(posted.body)}`);
+    }
+    return { taskId: task.id, taskCommentId: posted.body.id };
+};
+
 const CURRENT_YEAR = TODAY.slice(0, 4);
 
 /**
  * Real ids of one company, read through its owner (admin routes) and an admin (who has seeded notifications). A
  * Starter company cannot read reviews, so its review id is an unknown one — the employee in the chain still is real.
+ * The task comment is written by the admin when the company has none yet.
  */
 export const readCompanyIds = async (owner: HttpClient, admin: HttpClient): Promise<PathIds> => {
     const [me, employees, requests, notifications, sessions, holidays, structure, administrators] = await Promise.all([
@@ -409,7 +497,9 @@ export const readCompanyIds = async (owner: HttpClient, admin: HttpClient): Prom
         'pending request with a comment',
     );
     const department = required(structure.body.departments[0], 'department');
+    const task = await commentedTask(admin);
     return {
+        ...task,
         organisationId: me.body.organisation.id,
         employeeId,
         reviewId: reviews.status === 200 ? firstOf(reviews, 'review').id : randomUUID(),
@@ -443,6 +533,8 @@ export const snapshotCompany = async (owner: HttpClient, admin: HttpClient, ids:
         owner.get('/api/v1/billing'),
         admin.get('/api/v1/notifications?size=100'),
         owner.get('/api/v1/employees/summary'),
+        owner.get(`/api/v1/tasks/${ids.taskId}`),
+        owner.get('/api/v1/tasks'),
     ]);
     return reads.map((read) => (read.status === 200 ? read.body : outcome(read)));
 };
